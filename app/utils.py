@@ -135,19 +135,37 @@ def call_generation_api(prompt: str, references: list, is_video: bool = False, e
     endpoint_id = cfg.get("endpoint_id", "")
     api_key = os.getenv("RUNPOD_API_KEY", "")
 
-    # Saubere Payload
+    # Payload im Format der RunPod Endpoints (Flux / Wan)
     ref_paths = [r.get("path") for r in references if r.get("path")]
-    payload = {
-        "input": {
-            "prompt": prompt[:2000],  # Länge begrenzen
-            "negative_prompt": "deformed, bad anatomy, inconsistent face, blurry, watermark, extra limbs",
-            "reference_images": ref_paths[:5],
-            "num_references": len(ref_paths[:5]),
-            "duration": duration if is_video else None,
-            "seed": seed,
-            "explicit": explicit
+    if is_video:
+        payload = {
+            "input": {
+                "prompt": prompt[:1500],
+                "image": ref_paths[0] if ref_paths else "",
+                "num_inference_steps": 30,
+                "guidance": 5,
+                "negative_prompt": "deformed, bad anatomy, blurry, watermark",
+                "size": "1280*720",
+                "duration": duration or 5,
+                "seed": seed if seed else -1,
+                "enable_safety_checker": not explicit
+            }
         }
-    }
+    else:
+        payload = {
+            "input": {
+                "prompt": prompt[:1500],
+                "seed": seed if seed else -1,
+                "num_inference_steps": 4,
+                "guidance": 7,
+                "negative_prompt": "deformed, bad anatomy, inconsistent face, blurry, watermark",
+                "image_format": "png",
+                "width": 1024,
+                "height": 1024
+            }
+        }
+        if ref_paths:
+            payload["input"]["reference_images"] = ref_paths[:3]
 
     result = {
         "mode": "mock" if not (endpoint_id and api_key) else "live",
