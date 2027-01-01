@@ -559,6 +559,14 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         extra = "portrait, head and shoulders, front view, neutral expression"
         size = (512, 512)
         suffix = "Ref_Portrait"
+    elif view == "back":
+        extra = "full body, back view, standing, showing buttocks, neutral pose"
+        size = (512, 768)
+        suffix = "Ref_Back"
+    elif view == "intimate":
+        extra = "close-up of intimate area, detailed, front view"
+        size = (512, 512)
+        suffix = "Ref_Intimate"
     else:
         extra = "full body, front view, standing, neutral pose"
         size = (512, 768)
