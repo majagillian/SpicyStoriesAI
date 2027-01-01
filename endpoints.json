@@ -1,28 +1,28 @@
 {
   "image_generation": {
     "provider": "runpod",
-    "endpoint_id": "",
-    "notes": "SFW Keyframes / Bilder. Endpoint-ID aus RunPod eintragen."
+    "endpoint_id": "black-forest-labs-flux-1-schnell",
+    "notes": "Flux Schnell f\u00fcr Keyframes und Referenzbilder"
   },
   "video_generation": {
     "provider": "runpod",
-    "endpoint_id": "",
-    "notes": "SFW Image-to-Video. Endpoint-ID aus RunPod eintragen."
+    "endpoint_id": "wan-2-2-i2v-720",
+    "notes": "Wan 2.2 Image-to-Video"
   },
   "nsfw_image_endpoint": {
     "provider": "runpod",
-    "endpoint_id": "",
-    "notes": "NSFW Keyframes. Separater Endpoint falls nötig."
+    "endpoint_id": "black-forest-labs-flux-1-schnell",
+    "notes": "Aktuell gleicher Endpoint wie SFW"
   },
   "nsfw_video_endpoint": {
     "provider": "runpod",
-    "endpoint_id": "",
-    "notes": "NSFW Video. Separater Endpoint falls nötig."
+    "endpoint_id": "wan-2-2-i2v-720",
+    "notes": "Aktuell gleicher Endpoint wie SFW"
   },
   "cheap_image": {
     "provider": "runpod",
-    "endpoint_id": "",
-    "notes": "Günstigstes Modell für Referenzbilder (Locations, Kleidung, Schmuck)."
+    "endpoint_id": "black-forest-labs-flux-1-schnell",
+    "notes": "Flux Schnell als g\u00fcnstigstes Modell"
   },
   "local_image": {
     "enabled": false,
