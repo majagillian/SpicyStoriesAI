@@ -76,6 +76,7 @@
   <button onclick="genKeyframe(currentScene)">Keyframe generieren</button>
   <button class="secondary" onclick="genDraft()">Draft generieren (günstig)</button>
   <div id="costBox" class="hint"></div>
+  <div id="conflictBox" class="error" style="display:none;margin:8px 0;"></div>
   <div id="costWarning" style="color:#fbbf24;display:none;font-weight:600;">⚠ Hohe Kosten – bitte prüfen!</div>
   <pre id="preview"></pre>
 <div style="margin-top:20px;">
@@ -133,6 +134,18 @@ async function updateLimits() {
   }
 }
 updateLimits();
+async function checkConflicts() {
+  if (!currentScene) return;
+  const r = await fetch(`/scene/${currentScene}/check-conflicts`, {method:'POST'});
+  const j = await r.json();
+  const box = document.getElementById('conflictBox');
+  if (j.conflicts && j.conflicts.length) {
+    box.style.display = 'block';
+    box.textContent = j.conflicts.join(' ');
+  } else {
+    box.style.display = 'none';
+  }
+}
 function editScene(id){ currentScene = id; document.getElementById('editor').style.display='block'; }
 async function saveScene(){
   const data = {
@@ -189,11 +202,24 @@ async function updateCost() {
   document.getElementById('costBox').textContent = 'Geschätzte Kosten: ~' + j.cost + '$';
   document.getElementById('costWarning').style.display = j.warning ? 'block' : 'none';
 }
+async function checkConflicts() {
+  if (!currentScene) return;
+  const r = await fetch(`/scene/${currentScene}/check-conflicts`, {method:'POST'});
+  const j = await r.json();
+  const box = document.getElementById('conflictBox');
+  if (j.conflicts && j.conflicts.length) {
+    box.style.display = 'block';
+    box.textContent = j.conflicts.join(' ');
+  } else {
+    box.style.display = 'none';
+  }
+}
 function editScene(id){ 
   currentScene = id; 
   document.getElementById('editor').style.display='block'; 
   updateCost();
   updateLimits();
+  checkConflicts();
 }
 
 async function genKeyframe(id){

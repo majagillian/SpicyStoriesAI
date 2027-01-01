@@ -440,3 +440,29 @@ async def generate_ref_cheap(
         "cost": cost,
         "type": typ
     }
+
+@app.post("/scene/{scene_id}/check-conflicts")
+async def check_conflicts(scene_id: int, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(scene_id)
+    if not scene:
+        return {"conflicts": []}
+    data = scene.data or {}
+    conflicts = []
+    if data.get("naked") and data.get("outfit") and data.get("outfit") not in ("", "Komplett nackt"):
+        conflicts.append("Outfit wird ignoriert, weil 'Komplett nackt' aktiv ist.")
+    if data.get("explicit") and not data.get("characters"):
+        conflicts.append("Explizite Szene ohne Charaktere.")
+    return {"conflicts": conflicts}
+
+@app.post("/character/{cid}/generate-seed")
+async def generate_seed(cid: int, db: Session = Depends(get_db)):
+    import random
+    char = db.query(Character).get(cid)
+    if not char:
+        return {"error": "not found"}
+    if not char.data:
+        char.data = {}
+    if not char.data.get("seed"):
+        char.data["seed"] = random.randint(100000, 999999)
+        db.commit()
+    return {"seed": char.data.get("seed")}

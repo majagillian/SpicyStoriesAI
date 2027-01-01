@@ -44,23 +44,25 @@ def build_locked_identity(char_data: dict) -> str:
 def build_prompt(character_profiles: list, scene_data: dict, location_desc: str = "", last_frame_note: str = "") -> str:
     chars = "\n".join(character_profiles)
     action = translate_de_to_en(scene_data.get("action_de", ""))
-    camera = scene_data.get("camera", "medium shot")
-    lighting = scene_data.get("lighting", "cinematic lighting")
-    style = scene_data.get("style", "photorealistic, cinematic, natural skin texture")
-    negative = scene_data.get("negative", "deformed, bad anatomy, inconsistent face, blurry, watermark")
+    camera = scene_data.get("camera") or scene_data.get("camera_free") or "medium shot"
+    lighting = scene_data.get("lighting") or "cinematic lighting"
+    style = scene_data.get("style") or "photorealistic, cinematic, natural skin texture"
+    negative = scene_data.get("negative", "deformed, bad anatomy, inconsistent face, blurry, watermark, extra limbs")
     
     naked_note = ""
-    if scene_data.get("naked") or (scene_data.get("outfit") == "Komplett nackt"):
+    if scene_data.get("naked") or str(scene_data.get("outfit", "")).lower() in ("komplett nackt", "nackt"):
         naked_note = "completely nude, fully naked, no clothing, no underwear, "
     
-    wardrobe = scene_data.get("outfit", "")
-    jewelry = ", ".join(scene_data.get("jewelry", [])) if scene_data.get("jewelry") else ""
+    wardrobe = scene_data.get("outfit_free") or scene_data.get("outfit") or ""
+    jewelry_list = scene_data.get("jewelry") or []
+    jewelry = ", ".join(jewelry_list) if isinstance(jewelry_list, list) else str(jewelry_list)
     
     prompt = f"""[IDENTITY LOCK]
 {chars}
 
 [WARDROBE]
-{wardrobe} {jewelry}
+{wardrobe}
+Jewelry: {jewelry}
 
 [SCENE]
 {naked_note}{action}
