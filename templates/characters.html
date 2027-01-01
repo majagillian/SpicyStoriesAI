@@ -428,6 +428,11 @@ function loadChar(data, name) {
     document.getElementById('intimateBox').style.display = data.intimate_active ? 'block' : 'none';
   }
   if (data.anat) set('anat', data.anat);
+  set('pubic', data.pubic, 'Nicht festgelegt');
+  set('vulva_free', data.vulva_free);
+  set('penis_length', data.penis_length, 'Nicht festgelegt');
+  set('penis_girth', data.penis_girth, 'Nicht festgelegt');
+  set('penis_free', data.penis_free);
   const anatEl = document.getElementById('anat');
   if (anatEl) anatEl.dispatchEvent(new Event('change'));
   alert('Charakter geladen: ' + name);
