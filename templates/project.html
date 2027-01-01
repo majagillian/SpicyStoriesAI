@@ -12,6 +12,10 @@
 
 <div class="timeline">
 {% for s in scenes %}
+      <div>
+        <strong>{{ s.name or 'Szene' }}</strong>
+        <form method="post" action="/scene/{{ s.id }}/delete" style="display:inline;" onsubmit="return confirm('Szene löschen?')"><button class="danger">Löschen</button></form>
+      </div>
   <div class="scene-card">
     <strong>{{ s.name }}</strong> ({{ s.status }})<br>
     Kosten: ~{{ s.estimated_cost }}$<br>
@@ -83,6 +87,10 @@
   <h3>Timeline & Nachbearbeitung</h3>
   <div id="timelineClips">
   {% for s in scenes %}
+      <div>
+        <strong>{{ s.name or 'Szene' }}</strong>
+        <form method="post" action="/scene/{{ s.id }}/delete" style="display:inline;" onsubmit="return confirm('Szene löschen?')"><button class="danger">Löschen</button></form>
+      </div>
     {% if s.status == "approved" %}
     <div class="scene-card" style="display:inline-block; margin:6px; padding:8px;">
       <strong>{{ s.name }}</strong><br>

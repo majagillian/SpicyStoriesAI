@@ -59,7 +59,11 @@
   <h2>Vorhandene Kleidungsstücke</h2>
   <ul>
   {% for c in clothing %}
-    <li>{{ c.name }}</li>
+    <li>
+      {{ c.name }}
+      <form method="post" action="/library/clothing/{{ c.id }}/delete" style="display:inline;" onsubmit="return confirm('Kleidung löschen?')"><button class="danger">Löschen</button></form>
+    </li>
+    
   {% endfor %}
   </ul>
 </div>
