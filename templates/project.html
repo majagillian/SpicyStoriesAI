@@ -59,7 +59,7 @@
   <label>Auflösung<select id="resolution"><option>720p</option><option>480p</option></select></label>
   <label>Dauer<select id="duration"><option value="5">5s</option><option value="4">4s</option></select></label>
   <label><input type="checkbox" id="naked"> Komplett nackt</label>
-  <label><input type="checkbox" id="explicit" onchange="updateLimits()"> Explizit (NSFW)</label>
+  <label><input type="checkbox" id="explicit" onchange="updateLimits()" onchange="updateLimits()"> Explizit (NSFW)</label>
   <div id="lockedPreview" class="hint" style="background:#252530;padding:8px;border-radius:6px;margin:8px 0;white-space:pre-wrap;"></div>
   <label><input type="checkbox" id="useLastFrame" checked> Last-Frame Continuity nutzen (vorherige Szene)</label>
   <div id="refError" class="error" style="display:none;color:#f87171;">Zu viele Referenzbilder für dieses Modell!</div>
@@ -105,10 +105,13 @@
 </div>
 async function updateLimits() {
   const ex = document.getElementById('explicit').checked;
-  const r = await fetch(`/model-limits?explicit=${ex}`);
+  const modelSel = document.getElementById('nsfwModel');
+  const model = ex && modelSel ? modelSel.value : 'auto';
+  document.getElementById('modelSelectLabel').style.display = ex ? 'block' : 'none';
+  const r = await fetch(`/model-limits?explicit=${ex}&model=${model}`);
   const lim = await r.json();
   document.getElementById('modelInfo').textContent = 
-    `Modell: ${ex ? 'Wan NSFW' : 'Wan SFW'} · Max. Dauer: ${lim.max_duration.length ? Math.max(...lim.max_duration)+'s' : 'nur Bild'} · Max. Ref: ${lim.max_refs}`;
+    `Modell: ${lim.name || 'Wan'} · Max. Dauer: ${lim.max_duration && lim.max_duration.length ? Math.max(...lim.max_duration)+'s' : 'variabel'} · Max. Ref: ${lim.max_refs}`;
   // Update duration select
   const dur = document.getElementById('duration');
   dur.innerHTML = '';

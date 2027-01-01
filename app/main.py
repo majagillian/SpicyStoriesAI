@@ -275,16 +275,18 @@ async def save_clothing(name: str = Form(...), description: str = Form(""), db: 
 
 # Model limits
 MODEL_LIMITS = {
-    "wan_sfw": {"max_duration": [3,5,8,10], "max_refs": 5},
-    "wan_nsfw": {"max_duration": [3,5], "max_refs": 4},
-    "flux_sfw": {"max_duration": [], "max_refs": 8},
-    "flux_nsfw": {"max_duration": [], "max_refs": 6},
+    "wan26_sfw": {"name": "Wan 2.6", "max_duration": [5,10,15], "max_refs": 5, "endpoint": "wan-2-6-i2v"},
+    "wan22_nsfw": {"name": "Wan 2.2", "max_duration": [5,8], "max_refs": 4, "endpoint": "wan-2-2-i2v-720"},
+    "wan25_nsfw": {"name": "Wan 2.5", "max_duration": [5,10], "max_refs": 4, "endpoint": "wan-2-5"},
 }
 
 @app.get("/model-limits")
-async def model_limits(explicit: bool = False):
-    key = "wan_nsfw" if explicit else "wan_sfw"
-    return MODEL_LIMITS[key]
+async def model_limits(explicit: bool = False, model: str = "auto"):
+    if not explicit:
+        return MODEL_LIMITS["wan26_sfw"]
+    if model == "wan25":
+        return MODEL_LIMITS["wan25_nsfw"]
+    return MODEL_LIMITS["wan22_nsfw"]
 
 @app.post("/scene/{scene_id}/edit-clip")
 async def edit_clip(scene_id: int, action: str = Form(...), value: str = Form(""), db: Session = Depends(get_db)):

@@ -2,27 +2,32 @@
   "image_generation": {
     "provider": "runpod",
     "endpoint_id": "black-forest-labs-flux-1-schnell",
-    "notes": "Flux Schnell f\u00fcr Keyframes und Referenzbilder"
+    "notes": "Flux Schnell f\u00fcr Keyframes"
   },
   "video_generation": {
     "provider": "runpod",
-    "endpoint_id": "wan-2-2-i2v-720",
-    "notes": "Wan 2.2 Image-to-Video"
+    "endpoint_id": "wan-2-6-i2v",
+    "notes": "Wan 2.6 f\u00fcr nicht-explizite Videos"
   },
   "nsfw_image_endpoint": {
     "provider": "runpod",
     "endpoint_id": "black-forest-labs-flux-1-schnell",
-    "notes": "Aktuell gleicher Endpoint wie SFW"
+    "notes": "Flux f\u00fcr NSFW Keyframes"
   },
   "nsfw_video_endpoint": {
     "provider": "runpod",
     "endpoint_id": "wan-2-2-i2v-720",
-    "notes": "Aktuell gleicher Endpoint wie SFW"
+    "notes": "Standard f\u00fcr explizite Videos (Wan 2.2)"
+  },
+  "nsfw_video_wan25": {
+    "provider": "runpod",
+    "endpoint_id": "wan-2-5",
+    "notes": "Alternative f\u00fcr explizite Videos"
   },
   "cheap_image": {
     "provider": "runpod",
     "endpoint_id": "black-forest-labs-flux-1-schnell",
-    "notes": "Flux Schnell als g\u00fcnstigstes Modell"
+    "notes": "G\u00fcnstigstes Modell f\u00fcr Referenzen"
   },
   "local_image": {
     "enabled": false,
