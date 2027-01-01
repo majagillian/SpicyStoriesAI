@@ -305,6 +305,7 @@
     <button type="button" class="load-btn" data-name="{{ c.name }}" data-json='{{ c.data | tojson }}'>Laden / Bearbeiten</button>
     <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'portrait')">Portrait neu</button>
     <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'fullbody')">Ganzkörper neu</button>
+    <form method="post" action="/character/{{ c.id }}/delete" style="display:inline;" onsubmit="return confirm('Charakter wirklich löschen?')"><button class="danger">Löschen</button></form>
     <div class="ref-images" style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
       {% if c.data and c.data.refs %}
         {% for ref in c.data.refs %}

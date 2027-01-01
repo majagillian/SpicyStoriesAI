@@ -44,6 +44,7 @@ async function genRefForLocation(id, name) {
 <div class="card" data-loc-id="{{ l.id }}">
   <strong>{{ l.name }}</strong>
   <button type="button" class="secondary" onclick="genRefForLocation({{ l.id }}, '{{ l.name }}')">Referenz generieren</button>
+  <form method="post" action="/location/{{ l.id }}/delete" style="display:inline;" onsubmit="return confirm('Location löschen?')"><button class="danger">Löschen</button></form>
   <div class="hint">{{ l.description_de }}</div>
   <div class="ref-images">
   {% if l.reference_paths %}
