@@ -581,7 +581,7 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         size = (512, 768)
         suffix = "Ref_Fullbody"
     
-    prompt = f"{identity}{hair_note}{breast_note}, completely nude, fully naked, no clothing whatsoever, no underwear, no panties, no bra, bare skin only, {extra}, studio lighting, photorealistic"
+    prompt = f"{identity}{hair_note}{breast_note}, completely nude, fully naked, no clothes, no underwear, no panties, no bra, no fabric, bare naked body, {extra}, studio background, photorealistic, high detail"
     filename = generate_filename("char", char.name, suffix, "png")
     path = f"outputs/{filename}"
     # Echter API-Call an Flux (günstigstes Modell)
@@ -589,7 +589,7 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         prompt=prompt,
         references=[],
         is_video=False,
-        explicit=False,
+        explicit=True,  # Immer uncensored Endpoint für nackte Referenzen
         seed=data.get("seed")
     )
     # Bild speichern
