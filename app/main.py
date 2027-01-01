@@ -338,18 +338,25 @@ async def generate_draft(scene_id: int, db: Session = Depends(get_db)):
     return {"ok": True, "path": path, "filename": filename, "cost": cost, "mode": "draft"}
 
 @app.get("/scene/{scene_id}/cost-estimate")
-async def cost_estimate(scene_id: int, draft: bool = False, db: Session = Depends(get_db)):
+async def cost_estimate(scene_id: int, draft: bool = False, model: str = "wan26", db: Session = Depends(get_db)):
     scene = db.query(Scene).get(scene_id)
     if not scene:
         return {"cost": 0}
     data = scene.data or {}
+    # Modell bestimmen
+    explicit = data.get("explicit", False)
+    if not explicit:
+        used_model = "wan26"
+    else:
+        used_model = model if model in ("wan22", "wan25") else "wan22"
     cost = estimate_cost(
         duration=data.get("duration", 5),
         resolution=data.get("resolution", "720p"),
-        draft=draft
+        draft=draft,
+        model=used_model
     )
-    warning = cost > 0.5
-    return {"cost": cost, "warning": warning, "message": "Hohe Kosten!" if warning else "OK"}
+    warning = cost > 0.8
+    return {"cost": cost, "warning": warning, "model": used_model, "message": "Hohe Kosten!" if warning else "OK"}
 
 import subprocess, os
 

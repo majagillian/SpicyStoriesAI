@@ -183,7 +183,8 @@ async function assemble() {
 }
 async function updateCost() {
   if (!currentScene) return;
-  const r = await fetch(`/scene/${currentScene}/cost-estimate`);
+  const model = document.getElementById('nsfwModel')?.value || 'wan22';
+  const r = await fetch(`/scene/${currentScene}/cost-estimate?model=${model}`);
   const j = await r.json();
   document.getElementById('costBox').textContent = 'Geschätzte Kosten: ~' + j.cost + '$';
   document.getElementById('costWarning').style.display = j.warning ? 'block' : 'none';

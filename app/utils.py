@@ -85,14 +85,20 @@ def generate_filename(project_name: str, scene_name: str, typ: str, ext: str = "
     safe_scene = "".join(c if c.isalnum() else "_" for c in scene_name)
     return f"{safe_proj}_{safe_scene}_{typ}.{ext}"
 
-def estimate_cost(duration: int = 5, resolution: str = "720p", is_video: bool = True, draft: bool = False) -> float:
+def estimate_cost(duration: int = 5, resolution: str = "720p", is_video: bool = True, draft: bool = False, model: str = "wan26") -> float:
     if not is_video:
-        return 0.03
-    base = 0.08 if resolution == "480p" else 0.12
+        return 0.01  # Flux Schnell
+    # Ungefähre Kosten pro 5s basierend auf öffentlichen Angaben
+    rates = {
+        "wan26": 0.50,   # Wan 2.6 ~0.50$ / 5s
+        "wan25": 0.50,   # Wan 2.5 ~0.50$ / 5s
+        "wan22": 0.30,   # Wan 2.2 ~0.30$ / 5s
+    }
+    base = rates.get(model, 0.40)
+    cost = base * (duration / 5)
     if draft:
-        base *= 0.4  # Draft ist deutlich günstiger
-        duration = min(duration, 3)
-    return round(base * duration, 2)
+        cost *= 0.5
+    return round(cost, 2)
 
 import json, os, requests
 
