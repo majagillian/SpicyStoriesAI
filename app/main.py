@@ -466,3 +466,31 @@ async def generate_seed(cid: int, db: Session = Depends(get_db)):
         char.data["seed"] = random.randint(100000, 999999)
         db.commit()
     return {"seed": char.data.get("seed")}
+
+@app.post("/scene/{scene_id}/generate-video")
+async def generate_video(scene_id: int, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(scene_id)
+    if not scene:
+        return JSONResponse({"error": "Scene not found"}, status_code=404)
+    if not scene.keyframe_path:
+        return JSONResponse({"error": "Kein Keyframe vorhanden"}, status_code=400)
+    data = scene.data or {}
+    explicit = data.get("explicit", False)
+    # Modell bestimmen
+    model_key = "wan26" if not explicit else (data.get("nsfw_model") or "wan22")
+    # Mock video path
+    project = db.query(Project).get(scene.project_id)
+    filename = generate_filename(project.name if project else "proj", scene.name or "scene", "Video", "mp4")
+    path = f"outputs/{filename}"
+    # Platzhalter
+    open(path, "wb").write(b"")  # leere Datei als Platzhalter
+    scene.clip_path = path
+    scene.status = "clip_ready"
+    db.commit()
+    return {
+        "ok": True,
+        "path": path,
+        "filename": filename,
+        "model": model_key,
+        "message": "Video-Generierung vorbereitet (Mock bis API-Key gesetzt ist)"
+    }

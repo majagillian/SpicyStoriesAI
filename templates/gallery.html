@@ -1,9 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Galerie</h1>
+<div class="card" style="margin-bottom:16px;">
+  <label>Filter nach Status
+    <select id="statusFilter" onchange="filterGallery()">
+      <option value="">Alle</option>
+      <option value="keyframe_ready">Keyframe fertig</option>
+      <option value="clip_ready">Clip fertig</option>
+      <option value="approved">Freigegeben</option>
+    </select>
+  </label>
+</div>
 <p class="hint">Keyframes und generierte Bilder.</p>
 <div class="row">
 {% for s in scenes %}
+  <div class="card" data-status="{{ s.status }}" style="flex:0 0 220px;">
   <div class="card" style="flex:0 0 220px;">
     {% if s.keyframe_path %}
       <img src="/{{ s.keyframe_path }}" style="width:100%;border-radius:8px;">
@@ -16,3 +27,12 @@
 {% endfor %}
 </div>
 {% endblock %}
+
+<script>
+function filterGallery() {
+  const val = document.getElementById('statusFilter').value;
+  document.querySelectorAll('[data-status]').forEach(el => {
+    el.style.display = (!val || el.dataset.status === val) ? 'block' : 'none';
+  });
+}
+</script>
