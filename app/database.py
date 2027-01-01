@@ -47,6 +47,8 @@ class Clothing(Base):
     description = Column(Text)
     reference_paths = Column(JSON, default=list)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class Scene(Base):
     __tablename__ = "scenes"
     id = Column(Integer, primary_key=True)
     project_id = Column(Integer)
