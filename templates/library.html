@@ -34,7 +34,20 @@
 </div>
 
 <div class="card">
-  <h2>Referenzbilder löschen</h2>
-  <p>In den Charakter- und Location-Seiten können Referenzbilder einzeln gelöscht werden.</p>
+  <h2>Kleidungsstück anlegen</h2>
+  <form method="post" action="/library/clothing/save">
+    <label>Name <input name="name" required></label>
+    <label>Beschreibung <textarea name="description"></textarea></label>
+    <button>Speichern</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Vorhandene Kleidungsstücke</h2>
+  <ul>
+  {% for c in clothing %}
+    <li>{{ c.name }}</li>
+  {% endfor %}
+  </ul>
 </div>
 {% endblock %}

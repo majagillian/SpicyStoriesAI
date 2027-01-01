@@ -5,7 +5,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 import os, json, shutil, uuid
 from datetime import datetime
-from .database import init_db, get_db, Character, Location, Project, Scene
+from .database import init_db, get_db, Character, Location, Project, Scene, Jewelry, Clothing
 from .utils import translate_de_to_en, build_prompt, generate_filename, estimate_cost
 
 app = FastAPI(title="SpicyStoriesAI")
@@ -63,6 +63,8 @@ async def project_page(project_id: int, request: Request, db: Session = Depends(
     scenes = db.query(Scene).filter(Scene.project_id == project_id).order_by(Scene.order).all()
     characters = db.query(Character).all()
     locations = db.query(Location).all()
+    jewelry = db.query(Jewelry).all()
+    clothing = db.query(Clothing).all()
     return templates.TemplateResponse(
         request=request,
         name="project.html",
@@ -70,7 +72,9 @@ async def project_page(project_id: int, request: Request, db: Session = Depends(
             "project": project,
             "scenes": scenes,
             "characters": characters,
-            "locations": locations
+            "locations": locations,
+            "jewelry": jewelry,
+            "clothing": clothing
         }
     )
 
@@ -150,3 +154,32 @@ async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/library", response_class=HTMLResponse)
+async def library_page(request: Request, db: Session = Depends(get_db)):
+    jewelry = db.query(Jewelry).all()
+    clothing = db.query(Clothing).all()
+    return templates.TemplateResponse(request=request, name="library.html", context={"jewelry": jewelry, "clothing": clothing})
+
+@app.post("/library/jewelry/save")
+async def save_jewelry(name: str = Form(...), type: str = Form(...), description: str = Form(""), db: Session = Depends(get_db)):
+    if not db.query(Jewelry).filter(Jewelry.name == name).first():
+        db.add(Jewelry(name=name, type=type, description=description))
+        db.commit()
+    return RedirectResponse("/library", status_code=303)
+
+@app.post("/library/jewelry/{jid}/delete")
+async def delete_jewelry(jid: int, db: Session = Depends(get_db)):
+    item = db.query(Jewelry).get(jid)
+    if item:
+        db.delete(item)
+        db.commit()
+    return RedirectResponse("/library", status_code=303)
+
+@app.post("/library/clothing/save")
+async def save_clothing(name: str = Form(...), description: str = Form(""), db: Session = Depends(get_db)):
+    if not db.query(Clothing).filter(Clothing.name == name).first():
+        db.add(Clothing(name=name, description=description))
+        db.commit()
+    return RedirectResponse("/library", status_code=303)

@@ -49,11 +49,9 @@
   </label>
   <label>Schmuckstücke (Mehrfachauswahl)
     <select id="jewelry" multiple size="4">
-      <option>Smaragd-Anhänger (Kette)</option>
-      <option>Goldene Creolen (Ohrringe)</option>
-      <option>Diamant-Ring (Ring)</option>
-      <option>Goldarmreif (Armreif)</option>
-      <option>Haarspange (Kopfschmuck)</option>
+      {% for j in jewelry %}
+        <option value="{{ j.name }}">{{ j.name }} ({{ j.type }})</option>
+      {% endfor %}
     </select>
   </label>
   <label>Handlung (Deutsch)<textarea id="action_de"></textarea></label>

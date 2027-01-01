@@ -31,7 +31,22 @@ class Project(Base):
     chapters = Column(JSON, default=list)  # list of chapter names
     created_at = Column(DateTime, default=datetime.utcnow)
 
-class Scene(Base):
+class Jewelry(Base):
+    __tablename__ = "jewelry"
+    id = Column(Integer, primary_key=True)
+    name = Column(String, unique=True, nullable=False)
+    type = Column(String)  # Kette, Ohrringe, Ring, Armreif, Uhr, Kopfschmuck, etc.
+    description = Column(Text)
+    reference_paths = Column(JSON, default=list)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class Clothing(Base):
+    __tablename__ = "clothing"
+    id = Column(Integer, primary_key=True)
+    name = Column(String, unique=True, nullable=False)
+    description = Column(Text)
+    reference_paths = Column(JSON, default=list)
+    created_at = Column(DateTime, default=datetime.utcnow)
     __tablename__ = "scenes"
     id = Column(Integer, primary_key=True)
     project_id = Column(Integer)
