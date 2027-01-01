@@ -263,7 +263,8 @@
   <li>
     <strong>{{ c.name }}</strong>
     <button type="button" onclick="loadChar({{ c.data | tojson }}, '{{ c.name }}')">Laden / Bearbeiten</button>
-    <button type="button" class="secondary" onclick="genRefFor({{ c.id }})">Referenz (nackt)</button>
+    <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'portrait')">Portrait (nackt)</button>
+    <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'fullbody')">Ganzkörper (nackt)</button>
   </li>
 {% endfor %}
 </ul>
@@ -382,11 +383,12 @@ async function genCharRefNude() {
   alert('Bitte Charakter zuerst speichern. Danach kannst du über die Liste ein Referenzbild erzeugen.');
 }
 // Direkte Generierung nach dem Speichern über die Liste
-async function genRefFor(cid) {
-  const r = await fetch(`/character/${cid}/generate-ref`, {method:'POST'});
+async function genRefFor(cid, view) {
+  const body = new URLSearchParams({view: view || 'fullbody'});
+  const r = await fetch(`/character/${cid}/generate-ref`, {method:'POST', body});
   const j = await r.json();
   if (j.ok) {
-    alert('Nacktes Referenzbild erstellt: ' + j.filename);
+    alert((view === 'portrait' ? 'Portrait' : 'Ganzkörper') + ' erstellt: ' + j.filename);
     location.reload();
   } else {
     alert(j.error || 'Fehler');

@@ -496,19 +496,25 @@ async def generate_video(scene_id: int, db: Session = Depends(get_db)):
     }
 
 @app.post("/character/{cid}/generate-ref")
-async def generate_char_ref(cid: int, db: Session = Depends(get_db)):
+async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session = Depends(get_db)):
     char = db.query(Character).get(cid)
     if not char:
         return JSONResponse({"error": "Charakter nicht gefunden"}, status_code=404)
     data = char.data or {}
-    # Immer nackt für Referenz
     identity = build_locked_identity(data)
-    prompt = f"{identity}, completely nude, fully naked, no clothing, no underwear, full body reference, front view, neutral pose, studio lighting, photorealistic"
-    # Lokales Bild erzeugen (Mock oder später API)
-    filename = generate_filename("char", char.name, "Ref_Nude", "png")
+    if view == "portrait":
+        extra = "portrait, head and shoulders, front view, neutral expression"
+        size = (512, 512)
+        suffix = "Ref_Portrait"
+    else:
+        extra = "full body, front view, standing, neutral pose"
+        size = (512, 768)
+        suffix = "Ref_Fullbody"
+    prompt = f"{identity}, completely nude, fully naked, no clothing, no underwear, {extra}, studio lighting, photorealistic"
+    filename = generate_filename("char", char.name, suffix, "png")
     path = f"outputs/{filename}"
     from PIL import Image
-    img = Image.new("RGB", (512, 768), color=(120, 90, 100))
+    img = Image.new("RGB", size, color=(120, 90, 100))
     img.save(path)
     # Im Charakter speichern
     refs = data.get("refs", [])
