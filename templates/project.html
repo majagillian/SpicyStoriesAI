@@ -59,7 +59,14 @@
   <label>Auflösung<select id="resolution"><option>720p</option><option>480p</option></select></label>
   <label>Dauer<select id="duration"><option value="5">5s</option><option value="4">4s</option></select></label>
   <label><input type="checkbox" id="naked"> Komplett nackt</label>
-  <label><input type="checkbox" id="explicit" onchange="updateLimits()" onchange="updateLimits()"> Explizit (NSFW)</label>
+  <label><input type="checkbox" id="explicit" onchange="updateLimits()"> Explizit (NSFW)</label>
+  <label id="modelSelectLabel" style="display:none;">Modell für explizite Szene
+    <select id="nsfwModel" onchange="updateLimits()">
+      <option value="wan22">Wan 2.2</option>
+      <option value="wan25">Wan 2.5</option>
+    </select>
+  </label>
+  <div id="modelInfo" class="hint">Modell: Wan 2.6 · Max. Dauer: 15s</div>
   <div id="lockedPreview" class="hint" style="background:#252530;padding:8px;border-radius:6px;margin:8px 0;white-space:pre-wrap;"></div>
   <label><input type="checkbox" id="useLastFrame" checked> Last-Frame Continuity nutzen (vorherige Szene)</label>
   <div id="refError" class="error" style="display:none;color:#f87171;">Zu viele Referenzbilder für dieses Modell!</div>
