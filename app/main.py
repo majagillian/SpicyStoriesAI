@@ -494,3 +494,27 @@ async def generate_video(scene_id: int, db: Session = Depends(get_db)):
         "model": model_key,
         "message": "Video-Generierung vorbereitet (Mock bis API-Key gesetzt ist)"
     }
+
+@app.post("/character/{cid}/generate-ref")
+async def generate_char_ref(cid: int, db: Session = Depends(get_db)):
+    char = db.query(Character).get(cid)
+    if not char:
+        return JSONResponse({"error": "Charakter nicht gefunden"}, status_code=404)
+    data = char.data or {}
+    # Immer nackt für Referenz
+    identity = build_locked_identity(data)
+    prompt = f"{identity}, completely nude, fully naked, no clothing, no underwear, full body reference, front view, neutral pose, studio lighting, photorealistic"
+    # Lokales Bild erzeugen (Mock oder später API)
+    filename = generate_filename("char", char.name, "Ref_Nude", "png")
+    path = f"outputs/{filename}"
+    from PIL import Image
+    img = Image.new("RGB", (512, 768), color=(120, 90, 100))
+    img.save(path)
+    # Im Charakter speichern
+    refs = data.get("refs", [])
+    if path not in refs:
+        refs.insert(0, path)  # Master zuerst
+    data["refs"] = refs
+    char.data = data
+    db.commit()
+    return {"ok": True, "path": path, "filename": filename, "nude": True}

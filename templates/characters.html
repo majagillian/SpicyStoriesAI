@@ -252,7 +252,7 @@
 
   <div style="margin-top:20px;">
     <button type="submit" class="primary">Charakter speichern</button>
-    <button type="button" class="secondary" onclick="genCharRef()">Referenzbild generieren</button>
+    <button type="button" class="secondary" onclick="genCharRefNude()">Referenzbild generieren (nackt)</button>
     <button type="button" onclick="copyCurrent()">Aktuellen Charakter kopieren</button>
   </div>
 </form>
@@ -263,6 +263,7 @@
   <li>
     <strong>{{ c.name }}</strong>
     <button type="button" onclick="loadChar({{ c.data | tojson }}, '{{ c.name }}')">Laden / Bearbeiten</button>
+    <button type="button" class="secondary" onclick="genRefFor({{ c.id }})">Referenz (nackt)</button>
   </li>
 {% endfor %}
 </ul>
@@ -374,15 +375,22 @@ function copyCurrent() {
   document.getElementById('name').value = name + ' (Kopie)';
   alert('Name auf Kopie geändert. Passe an und speichere.');
 }
-async function genCharRef() {
-  const name = document.getElementById('name').value || 'charakter';
-  const r = await fetch('/generate-ref-cheap', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-    body: `name=${encodeURIComponent(name)}&typ=character`
-  });
+async function genCharRefNude() {
+  const name = document.getElementById('name').value;
+  if (!name) { alert('Bitte zuerst einen Charakter speichern oder laden'); return; }
+  // Character ID über Name holen wäre besser, hier vereinfacht über Reload nach Speichern
+  alert('Bitte Charakter zuerst speichern. Danach kannst du über die Liste ein Referenzbild erzeugen.');
+}
+// Direkte Generierung nach dem Speichern über die Liste
+async function genRefFor(cid) {
+  const r = await fetch(`/character/${cid}/generate-ref`, {method:'POST'});
   const j = await r.json();
-  alert(j.ok ? 'Referenzbild erstellt: ' + j.filename : 'Fehler bei der Generierung');
+  if (j.ok) {
+    alert('Nacktes Referenzbild erstellt: ' + j.filename);
+    location.reload();
+  } else {
+    alert(j.error || 'Fehler');
+  }
 }
 </script>
 {% endblock %}
