@@ -141,7 +141,17 @@ def call_generation_api(prompt: str, references: list, is_video: bool = False, e
 
     cfg = endpoints.get(key, {})
     endpoint_id = cfg.get("endpoint_id", "")
-    api_key = os.getenv("RUNPOD_API_KEY", "")
+    # Modellspezifischen Key wählen
+    if "flux" in endpoint_id.lower():
+        api_key = os.getenv("FLUX_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
+    elif "wan-2-6" in endpoint_id or "wan26" in endpoint_id:
+        api_key = os.getenv("WAN26_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
+    elif "wan-2-5" in endpoint_id or "wan25" in endpoint_id:
+        api_key = os.getenv("WAN25_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
+    elif "wan-2-2" in endpoint_id or "wan22" in endpoint_id:
+        api_key = os.getenv("WAN22_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
+    else:
+        api_key = os.getenv("RUNPOD_API_KEY", "")
 
     # Payload im Format der RunPod Endpoints (Flux / Wan)
     ref_paths = [r.get("path") for r in references if r.get("path")]
