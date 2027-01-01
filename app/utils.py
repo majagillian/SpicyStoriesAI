@@ -173,14 +173,8 @@ def call_generation_api(prompt: str, references: list, is_video: bool = False, e
         payload = {
             "input": {
                 "prompt": prompt[:1500],
-                "seed": seed if seed else -1,
-                "num_inference_steps": 4,
-                "guidance": 7,
-                "negative_prompt": "deformed, bad anatomy, inconsistent face, blurry, watermark",
-                "image_format": "png",
-                "width": 1024,
-                "height": 1024,
-                "enable_safety_checker": False
+                "size": "1024x1024",
+                "seed": seed if seed is not None else -1
             }
         }
         if ref_paths:
