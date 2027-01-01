@@ -195,6 +195,46 @@
           </select>
           <input id="body_free" placeholder="Freitext Körper">
         </label>
+        <label>Nase
+          <select id="nose">
+            <option>Nicht festgelegt</option>
+            <option>Klein</option>
+            <option>Mittel</option>
+            <option>Groß</option>
+            <option>Gerade</option>
+            <option>Gebogen</option>
+            <option>Stupsnase</option>
+          </select>
+        </label>
+        <label>Brustgröße (nur weiblich)
+          <select id="breast_size">
+            <option>Nicht festgelegt</option>
+            <option>Klein</option>
+            <option>Mittel</option>
+            <option>Groß</option>
+            <option>Sehr groß</option>
+          </select>
+        </label>
+        <label>Brustform
+          <select id="breast_shape">
+            <option>Nicht festgelegt</option>
+            <option>Rund</option>
+            <option>Tropfenförmig</option>
+            <option>Straff</option>
+            <option>Hängend</option>
+          </select>
+        </label>
+        <label>Hintern / Po
+          <select id="butt">
+            <option>Nicht festgelegt</option>
+            <option>Klein</option>
+            <option>Mittel</option>
+            <option>Groß</option>
+            <option>Sehr groß</option>
+            <option>Straff</option>
+            <option>Rund</option>
+          </select>
+        </label>
       </div>
       <div class="col">
         <label>Besondere Merkmale <input id="features" placeholder="z.B. Tattoo, Narbe, Smaragd-Anhänger"></label>
@@ -262,7 +302,7 @@
 {% for c in characters %}
   <li>
     <strong>{{ c.name }}</strong>
-    <button type="button" onclick="loadChar({{ c.data | tojson }}, '{{ c.name }}')">Laden / Bearbeiten</button>
+    <button type="button" class="load-btn" data-name="{{ c.name }}" data-json='{{ c.data | tojson }}'>Laden / Bearbeiten</button>
     <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'portrait')">Portrait (nackt)</button>
     <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'fullbody')">Ganzkörper (nackt)</button>
   </li>
@@ -314,6 +354,10 @@ document.getElementById('charForm').onsubmit = function() {
     glasses: document.getElementById('glasses')?.value || 'Nein',
     glasses_model: document.getElementById('glasses_model')?.value || '',
     body_type: document.getElementById('body_type').value,
+    nose: document.getElementById('nose')?.value || '',
+    breast_size: document.getElementById('breast_size')?.value || '',
+    breast_shape: document.getElementById('breast_shape')?.value || '',
+    butt: document.getElementById('butt')?.value || '',
     body_free: document.getElementById('body_free').value,
     features: document.getElementById('features').value,
     seed: document.getElementById('seed').value,
@@ -356,6 +400,10 @@ function loadChar(data, name) {
   set('glasses_model', data.glasses_model, 'Nicht festgelegt');
   set('face_features', data.face_features);
   set('body_type', data.body_type, 'Nicht festgelegt');
+  set('nose', data.nose, 'Nicht festgelegt');
+  set('breast_size', data.breast_size, 'Nicht festgelegt');
+  set('breast_shape', data.breast_shape, 'Nicht festgelegt');
+  set('butt', data.butt, 'Nicht festgelegt');
   set('body_free', data.body_free);
   set('features', data.features);
   set('seed', data.seed);
@@ -394,5 +442,14 @@ async function genRefFor(cid, view) {
     alert(j.error || 'Fehler');
   }
 }
+
+document.querySelectorAll('.load-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const name = this.dataset.name;
+    let data = {};
+    try { data = JSON.parse(this.dataset.json); } catch(e) {}
+    loadChar(data, name);
+  });
+});
 </script>
 {% endblock %}
