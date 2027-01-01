@@ -276,3 +276,64 @@ async def cost_estimate(scene_id: int, draft: bool = False, db: Session = Depend
     )
     warning = cost > 0.5
     return {"cost": cost, "warning": warning, "message": "Hohe Kosten!" if warning else "OK"}
+
+import subprocess, os
+
+@app.post("/scene/{scene_id}/ffmpeg-edit")
+async def ffmpeg_edit(
+    scene_id: int,
+    action: str = Form(...),          # trim, speed, split
+    start: float = Form(0),
+    end: float = Form(0),
+    speed: float = Form(1.0),
+    split_at: float = Form(0),
+    db: Session = Depends(get_db)
+):
+    scene = db.query(Scene).get(scene_id)
+    if not scene or not scene.clip_path or not os.path.exists(scene.clip_path):
+        return JSONResponse({"error": "Kein Clip vorhanden"}, status_code=400)
+
+    out_name = generate_filename("edit", scene.name or "clip", action, "mp4")
+    out_path = f"outputs/{out_name}"
+
+    try:
+        if action == "trim" and end > start:
+            cmd = ["ffmpeg", "-y", "-i", scene.clip_path, "-ss", str(start), "-to", str(end), "-c", "copy", out_path]
+        elif action == "speed" and speed != 1.0:
+            # setpts für Video, atempo für Audio
+            cmd = ["ffmpeg", "-y", "-i", scene.clip_path, "-filter:v", f"setpts={1/speed}*PTS", "-filter:a", f"atempo={speed}", out_path]
+        elif action == "split" and split_at > 0:
+            # Einfacher Split: ersten Teil speichern
+            cmd = ["ffmpeg", "-y", "-i", scene.clip_path, "-t", str(split_at), "-c", "copy", out_path]
+        else:
+            return JSONResponse({"error": "Ungültige Aktion"}, status_code=400)
+
+        subprocess.run(cmd, check=True, capture_output=True)
+        return {"ok": True, "output": out_path, "action": action}
+    except Exception as e:
+        return JSONResponse({"error": str(e), "message": "FFmpeg fehlgeschlagen (Mock-Clip oder ffmpeg nicht installiert)"}, status_code=500)
+
+@app.post("/project/{project_id}/assemble-ffmpeg")
+async def assemble_ffmpeg(project_id: int, db: Session = Depends(get_db)):
+    scenes = db.query(Scene).filter(
+        Scene.project_id == project_id,
+        Scene.status == "approved",
+        Scene.clip_path.isnot(None)
+    ).order_by(Scene.order).all()
+
+    if len(scenes) < 2:
+        return {"ok": False, "message": "Mindestens 2 freigegebene Clips mit Video nötig"}
+
+    # Concat-Liste erstellen
+    list_path = "outputs/concat_list.txt"
+    with open(list_path, "w") as f:
+        for s in scenes:
+            f.write(f"file '{os.path.abspath(s.clip_path)}'\n")
+
+    out_path = f"outputs/project_{project_id}_final.mp4"
+    cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path, "-c", "copy", out_path]
+    try:
+        subprocess.run(cmd, check=True, capture_output=True)
+        return {"ok": True, "output": out_path, "clips": len(scenes)}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}

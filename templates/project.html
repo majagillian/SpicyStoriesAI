@@ -70,9 +70,38 @@
   <div id="costBox" class="hint"></div>
   <div id="costWarning" style="color:#fbbf24;display:none;font-weight:600;">⚠ Hohe Kosten – bitte prüfen!</div>
   <pre id="preview"></pre>
+<div style="margin-top:20px;">
+  <h3>Timeline & Nachbearbeitung</h3>
+  <div id="timelineClips">
+  {% for s in scenes %}
+    {% if s.status == "approved" %}
+    <div class="scene-card" style="display:inline-block; margin:6px; padding:8px;">
+      <strong>{{ s.name }}</strong><br>
+      <button class="secondary" onclick="openFfmpeg({{ s.id }})">Bearbeiten</button>
+    </div>
+    {% endif %}
+  {% endfor %}
+  </div>
+  <button onclick="assemble()">Freigegebene Clips zusammenfügen</button>
 </div>
 
-<script>
+<div id="ffmpegModal" style="display:none; background:#252530; padding:12px; border-radius:8px; margin-top:10px;">
+  <h4>Clip bearbeiten (FFmpeg)</h4>
+  <label>Aktion
+    <select id="ffAction">
+      <option value="trim">Trimmen</option>
+      <option value="speed">Geschwindigkeit</option>
+      <option value="split">Splitten</option>
+    </select>
+  </label>
+  <label>Start (s) <input type="number" id="ffStart" value="0" step="0.1"></label>
+  <label>Ende (s) <input type="number" id="ffEnd" value="5" step="0.1"></label>
+  <label>Geschwindigkeit <input type="number" id="ffSpeed" value="1.0" step="0.1" min="0.5" max="2"></label>
+  <label>Split bei (s) <input type="number" id="ffSplit" value="2.5" step="0.1"></label>
+  <button onclick="runFfmpeg()">Ausführen</button>
+  <button class="secondary" onclick="document.getElementById('ffmpegModal').style.display='none'">Schließen</button>
+  <div id="ffResult" class="hint"></div>
+</div>
 async function updateLimits() {
   const ex = document.getElementById('explicit').checked;
   const r = await fetch(`/model-limits?explicit=${ex}`);
@@ -114,7 +143,29 @@ async function previewPrompt(){
   const j = await r.json();
   document.getElementById('preview').textContent = j.prompt;
 }
-async function genDraft() {
+let ffSceneId = null;
+function openFfmpeg(id) {
+  ffSceneId = id;
+  document.getElementById('ffmpegModal').style.display = 'block';
+}
+async function runFfmpeg() {
+  const action = document.getElementById('ffAction').value;
+  const body = new URLSearchParams({
+    action: action,
+    start: document.getElementById('ffStart').value,
+    end: document.getElementById('ffEnd').value,
+    speed: document.getElementById('ffSpeed').value,
+    split_at: document.getElementById('ffSplit').value
+  });
+  const r = await fetch(`/scene/${ffSceneId}/ffmpeg-edit`, {method:'POST', body});
+  const j = await r.json();
+  document.getElementById('ffResult').textContent = j.ok ? 'Erfolgreich: ' + j.output : 'Fehler: ' + (j.error || j.message);
+}
+async function assemble() {
+  const r = await fetch(`/project/{{ project.id }}/assemble-ffmpeg`, {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Zusammengefügt: ' + j.output : (j.message || j.error));
+}
   const r = await fetch(`/scene/${currentScene}/generate-draft`, {method:'POST'});
   const j = await r.json();
   alert('Draft erstellt: ' + j.filename + ' (Kosten: ~' + j.cost + '$)');
