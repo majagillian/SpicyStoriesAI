@@ -27,14 +27,44 @@
 </div>
 
 <div id="editor" style="margin-top:20px; display:none;">
-  <h3>Szene bearbeiten</h3>
+  <h3>Szene bearbeiten & Keyframe</h3>
+  <label>Charaktere
+    <select id="chars" multiple size="3">
+      {% for c in characters %}<option value="{{ c.name }}">{{ c.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Location
+    <select id="loc">
+      <option value="">(keine)</option>
+      {% for l in locations %}<option value="{{ l.name }}">{{ l.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Outfit (Bibliothek oder Freitext)
+    <select id="outfit">
+      <option>Komplett nackt</option>
+      <option>Elegantes Kleid</option>
+      <option>Negligé</option>
+    </select>
+    <input id="outfit_free" placeholder="Freitext Outfit">
+  </label>
+  <label>Schmuckstücke (Mehrfachauswahl)
+    <select id="jewelry" multiple size="4">
+      <option>Smaragd-Anhänger (Kette)</option>
+      <option>Goldene Creolen (Ohrringe)</option>
+      <option>Diamant-Ring (Ring)</option>
+      <option>Goldarmreif (Armreif)</option>
+      <option>Haarspange (Kopfschmuck)</option>
+    </select>
+  </label>
   <label>Handlung (Deutsch)<textarea id="action_de"></textarea></label>
   <label>Negative Prompt<input id="negative" value="deformed, bad anatomy, blurry"></label>
   <label>Auflösung<select id="resolution"><option>720p</option><option>480p</option></select></label>
   <label>Dauer<select id="duration"><option value="5">5s</option><option value="4">4s</option></select></label>
   <label><input type="checkbox" id="naked"> Komplett nackt</label>
+  <label><input type="checkbox" id="explicit"> Explizit (NSFW)</label>
   <button onclick="saveScene()">Speichern</button>
   <button onclick="previewPrompt()">Prompt-Vorschau (DE→EN)</button>
+  <button onclick="genKeyframe(currentScene)">Keyframe generieren</button>
   <pre id="preview"></pre>
 </div>
 

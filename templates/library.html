@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Bibliothek – Kleidung & Schmuck</h1>
+
+<div class="card">
+  <h2>Schmuckstück anlegen</h2>
+  <form method="post" action="/library/jewelry/save">
+    <label>Name <input name="name" required></label>
+    <label>Art
+      <select name="type">
+        <option>Kette / Anhänger</option>
+        <option>Ohrringe</option>
+        <option>Ring</option>
+        <option>Armreif / Armband</option>
+        <option>Uhr</option>
+        <option>Kopfschmuck</option>
+        <option>Fußkettchen</option>
+        <option>Körperpiercing</option>
+        <option>Sonstiges</option>
+      </select>
+    </label>
+    <label>Beschreibung <textarea name="description"></textarea></label>
+    <button>Speichern</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Vorhandene Schmuckstücke</h2>
+  <ul>
+  {% for j in jewelry %}
+    <li>{{ j.name }} ({{ j.type }}) <form method="post" action="/library/jewelry/{{ j.id }}/delete" style="display:inline;"><button class="danger">Löschen</button></form></li>
+  {% endfor %}
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Referenzbilder löschen</h2>
+  <p>In den Charakter- und Location-Seiten können Referenzbilder einzeln gelöscht werden.</p>
+</div>
+{% endblock %}
