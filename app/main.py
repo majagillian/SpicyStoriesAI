@@ -555,27 +555,33 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         return JSONResponse({"error": "Charakter nicht gefunden"}, status_code=404)
     data = char.data or {}
     identity = build_locked_identity(data)
+    hair = data.get("hair_length", "")
+    hair_note = f", {hair.lower()} hair" if hair and hair != "Nicht festgelegt" else ""
+    breast = data.get("breast_size", "")
+    breast_note = ""
+    if breast and "groß" in breast.lower():
+        breast_note = ", very large breasts, huge breasts, big breasts"
+    elif breast and breast != "Nicht festgelegt":
+        breast_note = f", {breast.lower()} breasts"
+    
     if view == "portrait":
         extra = "portrait, head and shoulders, front view, neutral expression"
         size = (512, 512)
         suffix = "Ref_Portrait"
     elif view == "back":
-        extra = "full body, back view, standing, showing buttocks, neutral pose"
+        extra = "full body from behind, back view, standing, showing bare buttocks, completely nude from behind"
         size = (512, 768)
         suffix = "Ref_Back"
     elif view == "intimate":
-        extra = "close-up of intimate area, detailed, front view"
+        extra = "extreme close-up of nude genital area, detailed vulva, front view, no face, no upper body"
         size = (512, 512)
         suffix = "Ref_Intimate"
     else:
-        extra = "full body, front view, standing, neutral pose"
+        extra = "full body, front view, standing, neutral pose, completely nude"
         size = (512, 768)
         suffix = "Ref_Fullbody"
-    breast = data.get("breast_size", "")
-    breast_note = ""
-    if breast and breast != "Nicht festgelegt":
-        breast_note = f", {breast.lower()} breasts, large breasts" if "groß" in breast.lower() or "very" in breast.lower() else f", {breast.lower()} breasts"
-    prompt = f"{identity}{breast_note}, completely nude, fully naked, no clothing, no underwear, no panties, bare skin, {extra}, studio lighting, photorealistic"
+    
+    prompt = f"{identity}{hair_note}{breast_note}, completely nude, fully naked, no clothing whatsoever, no underwear, no panties, no bra, bare skin only, {extra}, studio lighting, photorealistic"
     filename = generate_filename("char", char.name, suffix, "png")
     path = f"outputs/{filename}"
     # Echter API-Call an Flux (günstigstes Modell)
