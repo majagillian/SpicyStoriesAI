@@ -1,66 +1,327 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Charaktere</h1>
-<p>Detailliertes Formular mit Auswahl + Freitext, Intimbereich, Seed (auto-generierbar), Referenzbilder.</p>
+<p>Detailliertes Formular mit Kategorien, Auswahl + Freitext, Intimbereich, Seed und Referenzbildern.</p>
+
 <form method="post" action="/characters/save" id="charForm">
-  <label>Name <input name="name" id="name" required></label>
-  <label>Geschlecht
-    <select id="gender"><option>Weiblich</option><option>Männlich</option><option>Divers</option></select>
-  </label>
-  <label>Alter <input id="age"></label>
-  <label>Hautfarbe
-    <select id="skin"><option>Hell</option><option>Mittelbraun</option><option>Dunkel</option></select>
-    <input id="skin_free" placeholder="Freitext">
-  </label>
-  <label>Haare <input id="hair" placeholder="z.B. lang wellig goldblond"></label>
-  <label>Körper <input id="body"></label>
-  <label>Besondere Merkmale <input id="features"></label>
-  <label>Seed <input id="seed"> <button type="button" onclick="autoSeed()">Auto-Seed</button></label>
-  <label><input type="checkbox" id="intimate"> Intimbereich konfigurieren</label>
-  <div id="intimateBox" style="display:none;">
-    <select id="anat"><option>Vulva</option><option>Penis und Hoden</option></select>
-    <input id="intimate_free" placeholder="Freitext Intimbereich">
-  </div>
   <input type="hidden" name="data" id="dataField">
-  <button type="submit">Speichern</button>
+
+  <div class="section">
+    <h3>Allgemein</h3>
+    <div class="row">
+      <div class="col">
+        <label>Name <input name="name" id="name" required></label>
+        <label>Geschlecht
+          <select id="gender">
+            <option>Weiblich</option>
+            <option>Männlich</option>
+            <option>Divers</option>
+          </select>
+        </label>
+        <label>Alter (Erscheinung) <input id="age" placeholder="z.B. Mitte 20"></label>
+      </div>
+      <div class="col">
+        <label>Hautfarbe
+          <select id="skin">
+            <option>Nicht festgelegt</option>
+            <option>Sehr hell</option>
+            <option>Hell</option>
+            <option>Hellbraun</option>
+            <option>Olivfarben</option>
+            <option>Mittelbraun</option>
+            <option>Dunkelbraun</option>
+            <option>Sehr dunkel</option>
+          </select>
+          <input id="skin_free" placeholder="Freitext Hautfarbe">
+        </label>
+        <label>Hautunterton
+          <select id="undertone">
+            <option>Nicht festgelegt</option>
+            <option>Kühl</option>
+            <option>Neutral</option>
+            <option>Warm</option>
+          </select>
+        </label>
+        <label>Hautbeschaffenheit
+          <select id="skin_texture" multiple size="3">
+            <option>Glatt</option>
+            <option>Natürlich</option>
+            <option>Sommersprossen</option>
+            <option>Sichtbare Poren</option>
+            <option>Falten</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Haare</h3>
+    <div class="row">
+      <div class="col">
+        <label>Haarlänge
+          <select id="hair_length">
+            <option>Nicht festgelegt</option>
+            <option>Glatze</option>
+            <option>Sehr kurz</option>
+            <option>Kurz</option>
+            <option>Mittel</option>
+            <option>Lang</option>
+            <option>Sehr lang</option>
+          </select>
+        </label>
+        <label>Haarfarbe
+          <select id="hair_color">
+            <option>Nicht festgelegt</option>
+            <option>Schwarz</option>
+            <option>Dunkelbraun</option>
+            <option>Braun</option>
+            <option>Hellbraun</option>
+            <option>Blond</option>
+            <option>Goldblond</option>
+            <option>Platinblond</option>
+            <option>Rot</option>
+            <option>Grau</option>
+            <option>Weiß</option>
+          </select>
+          <input id="hair_free" placeholder="Freitext (z.B. wellig, bis Mitte Rücken, Beach Waves)">
+        </label>
+      </div>
+      <div class="col">
+        <label>Frisur
+          <select id="hairstyle">
+            <option>Nicht festgelegt</option>
+            <option>Offene Haare</option>
+            <option>Pferdeschwanz</option>
+            <option>Dutt</option>
+            <option>Bob</option>
+            <option>Pixie</option>
+            <option>Geflochten</option>
+            <option>Messy</option>
+            <option>Slick Back</option>
+          </select>
+        </label>
+        <label>Bart (falls relevant)
+          <select id="beard">
+            <option>Nicht festgelegt</option>
+            <option>Kein Bart</option>
+            <option>Dreitagebart</option>
+            <option>Vollbart</option>
+            <option>Schnurrbart</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Gesicht & Augen</h3>
+    <div class="row">
+      <div class="col">
+        <label>Gesichtsform
+          <select id="face_shape">
+            <option>Nicht festgelegt</option>
+            <option>Oval</option>
+            <option>Rund</option>
+            <option>Herzförmig</option>
+            <option>Quadratisch</option>
+            <option>Länglich</option>
+          </select>
+          <input id="face_free" placeholder="Freitext Gesicht">
+        </label>
+        <label>Augenfarbe
+          <select id="eye_color">
+            <option>Nicht festgelegt</option>
+            <option>Braun</option>
+            <option>Blau</option>
+            <option>Grün</option>
+            <option>Grau</option>
+            <option>Haselnuss</option>
+          </select>
+        </label>
+      </div>
+      <div class="col">
+        <label>Augenform <input id="eye_shape" placeholder="z.B. mandelförmig, groß"></label>
+        <label>Besondere Gesichtsmerkmale <input id="face_features" placeholder="z.B. Schönheitsfleck, Grübchen"></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Körper</h3>
+    <div class="row">
+      <div class="col">
+        <label>Figur
+          <select id="body_type">
+            <option>Nicht festgelegt</option>
+            <option>Schlank</option>
+            <option>Athletisch</option>
+            <option>Sanduhr</option>
+            <option>Kurvig</option>
+            <option>Vollschlank</option>
+            <option>Muskulös</option>
+          </select>
+          <input id="body_free" placeholder="Freitext Körper">
+        </label>
+      </div>
+      <div class="col">
+        <label>Besondere Merkmale <input id="features" placeholder="z.B. Tattoo, Narbe, Smaragd-Anhänger"></label>
+        <label>Seed <input id="seed"> <button type="button" onclick="autoSeed()">Auto-Seed</button></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Intimbereich (optional, 18+)</h3>
+    <label><input type="checkbox" id="intimate_active"> Intimbereich konfigurieren</label>
+    <div id="intimateBox" style="display:none; margin-top:10px;">
+      <label>Anatomie
+        <select id="anat">
+          <option>Nicht festgelegt</option>
+          <option>Vulva</option>
+          <option>Penis und Hoden</option>
+          <option>Individuell</option>
+        </select>
+      </label>
+      <div id="vulvaFields">
+        <label>Schambehaarung
+          <select id="pubic">
+            <option>Nicht festgelegt</option>
+            <option>Rasiert</option>
+            <option>Teilrasiert</option>
+            <option>Landing Strip</option>
+            <option>Natürlich</option>
+          </select>
+        </label>
+        <input id="vulva_free" placeholder="Freitext Vulva">
+      </div>
+      <div id="penisFields" style="display:none;">
+        <label>Länge
+          <select id="penis_length">
+            <option>Nicht festgelegt</option>
+            <option>Kurz</option>
+            <option>Mittel</option>
+            <option>Lang</option>
+            <option>Sehr lang</option>
+          </select>
+        </label>
+        <label>Umfang
+          <select id="penis_girth">
+            <option>Nicht festgelegt</option>
+            <option>Schmal</option>
+            <option>Mittel</option>
+            <option>Breit</option>
+          </select>
+        </label>
+        <input id="penis_free" placeholder="Freitext Penis">
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <button type="submit" class="primary">Charakter speichern</button>
+    <button type="button" onclick="copyCurrent()">Aktuellen Charakter kopieren</button>
+  </div>
 </form>
+
 <h2>Vorhandene Charaktere</h2>
-<ul>
+<ul id="charList">
 {% for c in characters %}
-  <li>{{ c.name }} <button onclick="loadChar({{ c.data | tojson }})">Laden</button></li>
+  <li>
+    <strong>{{ c.name }}</strong>
+    <button type="button" onclick="loadChar({{ c.data | tojson }}, '{{ c.name }}')">Laden / Bearbeiten</button>
+  </li>
 {% endfor %}
 </ul>
+
+<style>
+  .section { background:#1e1e28; padding:16px; border-radius:10px; margin-bottom:16px; }
+  .section h3 { margin-top:0; color:#c084fc; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; }
+  .col { flex:1; min-width:240px; }
+  label { display:block; margin-top:10px; font-size:0.9rem; }
+  input, select, textarea { width:100%; margin-top:4px; }
+  button.primary { background:#c084fc; color:#000; font-weight:600; padding:10px 16px; }
+</style>
+
 <script>
-function autoSeed(){ document.getElementById('seed').value = Math.floor(Math.random()*999999); }
-document.getElementById('intimate').onchange = e => {
-  document.getElementById('intimateBox').style.display = e.target.checked ? 'block' : 'none';
+function autoSeed() {
+  document.getElementById('seed').value = Math.floor(Math.random() * 999999);
+}
+
+document.getElementById('intimate_active').onchange = function() {
+  document.getElementById('intimateBox').style.display = this.checked ? 'block' : 'none';
 };
-document.getElementById('charForm').onsubmit = () => {
+
+document.getElementById('anat').onchange = function() {
+  document.getElementById('vulvaFields').style.display = this.value === 'Vulva' ? 'block' : 'none';
+  document.getElementById('penisFields').style.display = this.value === 'Penis und Hoden' ? 'block' : 'none';
+};
+
+document.getElementById('charForm').onsubmit = function() {
   const data = {
     gender: document.getElementById('gender').value,
     age: document.getElementById('age').value,
     skin: document.getElementById('skin').value,
     skin_free: document.getElementById('skin_free').value,
-    hair: document.getElementById('hair').value,
-    body: document.getElementById('body').value,
+    undertone: document.getElementById('undertone').value,
+    hair_length: document.getElementById('hair_length').value,
+    hair_color: document.getElementById('hair_color').value,
+    hair_free: document.getElementById('hair_free').value,
+    hairstyle: document.getElementById('hairstyle').value,
+    beard: document.getElementById('beard').value,
+    face_shape: document.getElementById('face_shape').value,
+    face_free: document.getElementById('face_free').value,
+    eye_color: document.getElementById('eye_color').value,
+    eye_shape: document.getElementById('eye_shape').value,
+    face_features: document.getElementById('face_features').value,
+    body_type: document.getElementById('body_type').value,
+    body_free: document.getElementById('body_free').value,
     features: document.getElementById('features').value,
     seed: document.getElementById('seed').value,
-    intimate: document.getElementById('intimate').checked,
-    anat: document.getElementById('anat').value
+    intimate_active: document.getElementById('intimate_active').checked,
+    anat: document.getElementById('anat').value,
+    pubic: document.getElementById('pubic')?.value || '',
+    vulva_free: document.getElementById('vulva_free')?.value || '',
+    penis_length: document.getElementById('penis_length')?.value || '',
+    penis_girth: document.getElementById('penis_girth')?.value || '',
+    penis_free: document.getElementById('penis_free')?.value || ''
   };
   document.getElementById('dataField').value = JSON.stringify(data);
 };
-function loadChar(data){
-  document.getElementById('gender').value = data.gender || '';
+
+function loadChar(data, name) {
+  document.getElementById('name').value = name || '';
+  document.getElementById('gender').value = data.gender || 'Weiblich';
   document.getElementById('age').value = data.age || '';
-  document.getElementById('skin').value = data.skin || '';
+  document.getElementById('skin').value = data.skin || 'Nicht festgelegt';
   document.getElementById('skin_free').value = data.skin_free || '';
-  document.getElementById('hair').value = data.hair || '';
-  document.getElementById('body').value = data.body || '';
+  document.getElementById('undertone').value = data.undertone || 'Nicht festgelegt';
+  document.getElementById('hair_length').value = data.hair_length || 'Nicht festgelegt';
+  document.getElementById('hair_color').value = data.hair_color || 'Nicht festgelegt';
+  document.getElementById('hair_free').value = data.hair_free || '';
+  document.getElementById('hairstyle').value = data.hairstyle || 'Nicht festgelegt';
+  document.getElementById('beard').value = data.beard || 'Nicht festgelegt';
+  document.getElementById('face_shape').value = data.face_shape || 'Nicht festgelegt';
+  document.getElementById('face_free').value = data.face_free || '';
+  document.getElementById('eye_color').value = data.eye_color || 'Nicht festgelegt';
+  document.getElementById('eye_shape').value = data.eye_shape || '';
+  document.getElementById('face_features').value = data.face_features || '';
+  document.getElementById('body_type').value = data.body_type || 'Nicht festgelegt';
+  document.getElementById('body_free').value = data.body_free || '';
   document.getElementById('features').value = data.features || '';
   document.getElementById('seed').value = data.seed || '';
-  document.getElementById('intimate').checked = !!data.intimate;
-  document.getElementById('intimateBox').style.display = data.intimate ? 'block' : 'none';
+  document.getElementById('intimate_active').checked = !!data.intimate_active;
+  document.getElementById('intimateBox').style.display = data.intimate_active ? 'block' : 'none';
+  if (data.anat) document.getElementById('anat').value = data.anat;
+  document.getElementById('anat').dispatchEvent(new Event('change'));
+}
+
+function copyCurrent() {
+  const name = document.getElementById('name').value;
+  if (!name) { alert('Bitte zuerst einen Charakter laden oder Namen eingeben'); return; }
+  document.getElementById('name').value = name + ' (Kopie)';
+  alert('Name auf Kopie geändert. Passe an und speichere.');
 }
 </script>
 {% endblock %}
