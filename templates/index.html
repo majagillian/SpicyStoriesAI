@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Projekte</h1>
+<form method="post" action="/project/create">
+  <input name="name" placeholder="Projektname" required>
+  <input name="synopsis" placeholder="Synopsis">
+  <button type="submit">Projekt anlegen</button>
+</form>
+<ul>
+{% for p in projects %}
+  <li><a href="/project/{{ p.id }}">{{ p.name }}</a> – {{ p.synopsis or '' }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

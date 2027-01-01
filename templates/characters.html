@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Charaktere</h1>
+<p>Detailliertes Formular mit Auswahl + Freitext, Intimbereich, Seed (auto-generierbar), Referenzbilder.</p>
+<form method="post" action="/characters/save" id="charForm">
+  <label>Name <input name="name" id="name" required></label>
+  <label>Geschlecht
+    <select id="gender"><option>Weiblich</option><option>Männlich</option><option>Divers</option></select>
+  </label>
+  <label>Alter <input id="age"></label>
+  <label>Hautfarbe
+    <select id="skin"><option>Hell</option><option>Mittelbraun</option><option>Dunkel</option></select>
+    <input id="skin_free" placeholder="Freitext">
+  </label>
+  <label>Haare <input id="hair" placeholder="z.B. lang wellig goldblond"></label>
+  <label>Körper <input id="body"></label>
+  <label>Besondere Merkmale <input id="features"></label>
+  <label>Seed <input id="seed"> <button type="button" onclick="autoSeed()">Auto-Seed</button></label>
+  <label><input type="checkbox" id="intimate"> Intimbereich konfigurieren</label>
+  <div id="intimateBox" style="display:none;">
+    <select id="anat"><option>Vulva</option><option>Penis und Hoden</option></select>
+    <input id="intimate_free" placeholder="Freitext Intimbereich">
+  </div>
+  <input type="hidden" name="data" id="dataField">
+  <button type="submit">Speichern</button>
+</form>
+<h2>Vorhandene Charaktere</h2>
+<ul>
+{% for c in characters %}
+  <li>{{ c.name }} <button onclick="loadChar({{ c.data | tojson }})">Laden</button></li>
+{% endfor %}
+</ul>
+<script>
+function autoSeed(){ document.getElementById('seed').value = Math.floor(Math.random()*999999); }
+document.getElementById('intimate').onchange = e => {
+  document.getElementById('intimateBox').style.display = e.target.checked ? 'block' : 'none';
+};
+document.getElementById('charForm').onsubmit = () => {
+  const data = {
+    gender: document.getElementById('gender').value,
+    age: document.getElementById('age').value,
+    skin: document.getElementById('skin').value,
+    skin_free: document.getElementById('skin_free').value,
+    hair: document.getElementById('hair').value,
+    body: document.getElementById('body').value,
+    features: document.getElementById('features').value,
+    seed: document.getElementById('seed').value,
+    intimate: document.getElementById('intimate').checked,
+    anat: document.getElementById('anat').value
+  };
+  document.getElementById('dataField').value = JSON.stringify(data);
+};
+function loadChar(data){
+  document.getElementById('gender').value = data.gender || '';
+  document.getElementById('age').value = data.age || '';
+  document.getElementById('skin').value = data.skin || '';
+  document.getElementById('skin_free').value = data.skin_free || '';
+  document.getElementById('hair').value = data.hair || '';
+  document.getElementById('body').value = data.body || '';
+  document.getElementById('features').value = data.features || '';
+  document.getElementById('seed').value = data.seed || '';
+  document.getElementById('intimate').checked = !!data.intimate;
+  document.getElementById('intimateBox').style.display = data.intimate ? 'block' : 'none';
+}
+</script>
+{% endblock %}

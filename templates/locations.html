@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Locations</h1>
+<form method="post" action="/locations/save">
+  <input name="name" placeholder="Name" required>
+  <textarea name="description_de" placeholder="Beschreibung auf Deutsch"></textarea>
+  <button>Speichern</button>
+</form>
+<ul>
+{% for l in locations %}
+  <li><strong>{{ l.name }}</strong>: {{ l.description_de }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

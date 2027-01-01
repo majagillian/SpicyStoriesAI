@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ project.name }}</h1>
+<p>{{ project.synopsis }}</p>
+<p>Kapitel: {{ project.chapters | join(', ') }}</p>
+
+<form method="post" action="/scene/add">
+  <input type="hidden" name="project_id" value="{{ project.id }}">
+  <input name="name" placeholder="Szenenname" value="Neue Szene">
+  <button>Szene hinzufügen</button>
+</form>
+
+<div class="timeline">
+{% for s in scenes %}
+  <div class="scene-card">
+    <strong>{{ s.name }}</strong> ({{ s.status }})<br>
+    Kosten: ~{{ s.estimated_cost }}$<br>
+    {% if s.keyframe_path %}<img src="/{{ s.keyframe_path }}" width="160">{% endif %}
+    <br>
+    <button onclick="editScene({{ s.id }})">Bearbeiten</button>
+    <form method="post" action="/scene/{{ s.id }}/approve" style="display:inline;">
+      <button>Freigeben</button>
+    </form>
+    <button onclick="genKeyframe({{ s.id }})">Keyframe (Mock)</button>
+  </div>
+{% endfor %}
+</div>
+
+<div id="editor" style="margin-top:20px; display:none;">
+  <h3>Szene bearbeiten</h3>
+  <label>Handlung (Deutsch)<textarea id="action_de"></textarea></label>
+  <label>Negative Prompt<input id="negative" value="deformed, bad anatomy, blurry"></label>
+  <label>Auflösung<select id="resolution"><option>720p</option><option>480p</option></select></label>
+  <label>Dauer<select id="duration"><option value="5">5s</option><option value="4">4s</option></select></label>
+  <label><input type="checkbox" id="naked"> Komplett nackt</label>
+  <button onclick="saveScene()">Speichern</button>
+  <button onclick="previewPrompt()">Prompt-Vorschau (DE→EN)</button>
+  <pre id="preview"></pre>
+</div>
+
+<script>
+let currentScene = null;
+function editScene(id){ currentScene = id; document.getElementById('editor').style.display='block'; }
+async function saveScene(){
+  const data = {
+    action_de: document.getElementById('action_de').value,
+    negative: document.getElementById('negative').value,
+    resolution: document.getElementById('resolution').value,
+    duration: parseInt(document.getElementById('duration').value),
+    naked: document.getElementById('naked').checked
+  };
+  await fetch(`/scene/${currentScene}/update`, {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body: `data=${encodeURIComponent(JSON.stringify(data))}`
+  });
+  location.reload();
+}
+async function previewPrompt(){
+  const r = await fetch(`/prompt-preview?scene_id=${currentScene}`);
+  const j = await r.json();
+  document.getElementById('preview').textContent = j.prompt;
+}
+async function genKeyframe(id){
+  const r = await fetch(`/scene/${id}/generate-keyframe`, {method:'POST'});
+  const j = await r.json();
+  alert('Keyframe erstellt: ' + j.filename);
+  location.reload();
+}
+</script>
+{% endblock %}

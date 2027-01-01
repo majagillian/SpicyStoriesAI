@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Galerie</h1>
+<p>Filter nach Charakter / Location möglich (UI-Erweiterung).</p>
+<div class="timeline">
+{% for s in scenes %}
+  <div>
+    {% if s.keyframe_path %}
+      <img src="/{{ s.keyframe_path }}" width="200"><br>
+      {{ s.name }}
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

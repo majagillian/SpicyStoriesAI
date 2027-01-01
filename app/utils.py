@@ -1,0 +1,64 @@
+# Simple DE->EN translation map (erweiterbar)
+# In Produktion besser ein LLM oder deep-translator nutzen
+TRANSLATION_MAP = {
+    "sie stehen nah beieinander": "they stand close together",
+    "blicken sich an": "looking at each other",
+    "intensiv": "intensely",
+    "langsam": "slowly",
+    "sanft": "gently",
+    "nackt": "completely nude, fully naked, no clothing, no underwear",
+    "strand": "beach",
+    "sonnenuntergang": "sunset",
+    # weitere Begriffe hier ergänzen
+}
+
+def translate_de_to_en(text: str) -> str:
+    if not text:
+        return ""
+    result = text
+    for de, en in sorted(TRANSLATION_MAP.items(), key=lambda x: -len(x[0])):
+        result = result.replace(de, en).replace(de.capitalize(), en)
+    return result
+
+def build_prompt(character_profiles: list, scene_data: dict, location_desc: str = "") -> str:
+    chars = "\n".join(character_profiles)
+    action = translate_de_to_en(scene_data.get("action_de", ""))
+    camera = scene_data.get("camera", "medium shot")
+    lighting = scene_data.get("lighting", "cinematic lighting")
+    style = scene_data.get("style", "photorealistic, cinematic, natural skin texture")
+    negative = scene_data.get("negative", "deformed, bad anatomy, blurry, watermark")
+    
+    naked_note = ""
+    if scene_data.get("naked"):
+        naked_note = "completely nude, fully naked, no clothing, no underwear, no accessories covering the body, "
+    
+    prompt = f"""[CHARACTERS]
+{chars}
+
+[SCENE]
+{naked_note}{action}
+Location: {location_desc}
+
+[CAMERA]
+{camera}
+
+[LIGHTING]
+{lighting}
+
+[STYLE]
+{style}
+
+[NEGATIVE]
+{negative}"""
+    return prompt
+
+def generate_filename(project_name: str, scene_name: str, typ: str, ext: str = "png") -> str:
+    safe_proj = "".join(c if c.isalnum() else "_" for c in project_name)
+    safe_scene = "".join(c if c.isalnum() else "_" for c in scene_name)
+    return f"{safe_proj}_{safe_scene}_{typ}.{ext}"
+
+def estimate_cost(duration: int = 5, resolution: str = "720p", is_video: bool = True) -> float:
+    if not is_video:
+        return 0.03
+    base = 0.08 if resolution == "480p" else 0.12
+    return round(base * duration, 2)
