@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 import os, json, shutil, uuid
 from datetime import datetime
 from .database import init_db, get_db, Character, Location, Project, Scene, Jewelry, Clothing
-from .utils import translate_de_to_en, build_prompt, generate_filename, estimate_cost
+from .utils import translate_de_to_en, build_prompt, generate_filename, estimate_cost, build_locked_identity
 
 app = FastAPI(title="SpicyStoriesAI")
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -123,11 +123,28 @@ async def prompt_preview(scene_id: int, db: Session = Depends(get_db)):
     scene = db.query(Scene).get(scene_id)
     if not scene:
         return {"prompt": ""}
-    # Mock character profiles
-    profiles = ["Aphrodite: long wavy blonde hair, green eyes, hourglass figure"]
-    loc = ""
-    prompt = build_prompt(profiles, scene.data or {}, loc)
-    return {"prompt": prompt, "translated_action": translate_de_to_en(scene.data.get("action_de", "") if scene.data else "")}
+    profiles = []
+    data = scene.data or {}
+    char_names = data.get("characters", [])
+    for name in char_names:
+        char = db.query(Character).filter(Character.name == name).first()
+        if char and char.data:
+            block = build_locked_identity(char.data)
+            profiles.append(f"{name}: {block}")
+        else:
+            profiles.append(f"{name}: (no locked block)")
+    loc = data.get("location", "")
+    last_frame_note = ""
+    # Last-frame continuity: previous approved scene
+    prev = db.query(Scene).filter(
+        Scene.project_id == scene.project_id,
+        Scene.order < scene.order,
+        Scene.status == "approved"
+    ).order_by(Scene.order.desc()).first()
+    if prev and prev.keyframe_path:
+        last_frame_note = "Continue from previous scene last frame for continuity."
+    prompt = build_prompt(profiles, data, loc, last_frame_note)
+    return {"prompt": prompt, "translated_action": translate_de_to_en(data.get("action_de", ""))}
 
 # Mock generation (keine echten API-Calls)
 @app.post("/scene/{scene_id}/generate-keyframe")

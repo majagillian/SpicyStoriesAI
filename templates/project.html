@@ -60,7 +60,8 @@
   <label>Dauer<select id="duration"><option value="5">5s</option><option value="4">4s</option></select></label>
   <label><input type="checkbox" id="naked"> Komplett nackt</label>
   <label><input type="checkbox" id="explicit" onchange="updateLimits()"> Explizit (NSFW)</label>
-  <div id="modelInfo" class="hint">Modell: Wan SFW · Max. Dauer: 10s · Max. Ref: 5</div>
+  <div id="lockedPreview" class="hint" style="background:#252530;padding:8px;border-radius:6px;margin:8px 0;white-space:pre-wrap;"></div>
+  <label><input type="checkbox" id="useLastFrame" checked> Last-Frame Continuity nutzen (vorherige Szene)</label>
   <div id="refError" class="error" style="display:none;color:#f87171;">Zu viele Referenzbilder für dieses Modell!</div>
   <button onclick="saveScene()">Speichern</button>
   <button onclick="previewPrompt()">Prompt-Vorschau (DE→EN)</button>

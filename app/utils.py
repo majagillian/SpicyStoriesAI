@@ -20,24 +20,52 @@ def translate_de_to_en(text: str) -> str:
         result = result.replace(de, en).replace(de.capitalize(), en)
     return result
 
-def build_prompt(character_profiles: list, scene_data: dict, location_desc: str = "") -> str:
+def build_locked_identity(char_data: dict) -> str:
+    """Erzeugt einen kurzen, festen Identity-Block aus Charakterdaten."""
+    if not char_data:
+        return ""
+    parts = []
+    if char_data.get("hair_free") or char_data.get("hair_color"):
+        parts.append(f"{char_data.get('hair_color','')} {char_data.get('hair_free','')} hair".strip())
+    if char_data.get("eye_color"):
+        parts.append(f"{char_data.get('eye_color')} eyes")
+    if char_data.get("face_shape"):
+        parts.append(f"{char_data.get('face_shape')} face")
+    if char_data.get("body_type"):
+        parts.append(f"{char_data.get('body_type')} figure")
+    if char_data.get("features"):
+        parts.append(char_data.get("features"))
+    seed = char_data.get("seed")
+    block = ", ".join([p for p in parts if p])
+    if seed:
+        block += f" (seed {seed})"
+    return block[:180]  # kurz halten
+
+def build_prompt(character_profiles: list, scene_data: dict, location_desc: str = "", last_frame_note: str = "") -> str:
     chars = "\n".join(character_profiles)
     action = translate_de_to_en(scene_data.get("action_de", ""))
     camera = scene_data.get("camera", "medium shot")
     lighting = scene_data.get("lighting", "cinematic lighting")
     style = scene_data.get("style", "photorealistic, cinematic, natural skin texture")
-    negative = scene_data.get("negative", "deformed, bad anatomy, blurry, watermark")
+    negative = scene_data.get("negative", "deformed, bad anatomy, inconsistent face, blurry, watermark")
     
     naked_note = ""
-    if scene_data.get("naked"):
-        naked_note = "completely nude, fully naked, no clothing, no underwear, no accessories covering the body, "
+    if scene_data.get("naked") or (scene_data.get("outfit") == "Komplett nackt"):
+        naked_note = "completely nude, fully naked, no clothing, no underwear, "
     
-    prompt = f"""[CHARACTERS]
+    wardrobe = scene_data.get("outfit", "")
+    jewelry = ", ".join(scene_data.get("jewelry", [])) if scene_data.get("jewelry") else ""
+    
+    prompt = f"""[IDENTITY LOCK]
 {chars}
+
+[WARDROBE]
+{wardrobe} {jewelry}
 
 [SCENE]
 {naked_note}{action}
 Location: {location_desc}
+{last_frame_note}
 
 [CAMERA]
 {camera}
@@ -50,7 +78,7 @@ Location: {location_desc}
 
 [NEGATIVE]
 {negative}"""
-    return prompt
+    return prompt.strip()
 
 def generate_filename(project_name: str, scene_name: str, typ: str, ext: str = "png") -> str:
     safe_proj = "".join(c if c.isalnum() else "_" for c in project_name)
