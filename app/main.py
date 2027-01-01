@@ -513,9 +513,36 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
     prompt = f"{identity}, completely nude, fully naked, no clothing, no underwear, {extra}, studio lighting, photorealistic"
     filename = generate_filename("char", char.name, suffix, "png")
     path = f"outputs/{filename}"
+    # Echter API-Call an Flux (günstigstes Modell)
+    api_result = call_generation_api(
+        prompt=prompt,
+        references=[],
+        is_video=False,
+        explicit=False,
+        seed=data.get("seed")
+    )
+    # Bild speichern (Mock-Fallback falls kein Bild zurückkommt)
     from PIL import Image
-    img = Image.new("RGB", size, color=(120, 90, 100))
-    img.save(path)
+    import requests as req
+    saved = False
+    if api_result.get("ok") and api_result.get("response"):
+        resp = api_result["response"]
+        # Versuche Bild-URL aus der Antwort zu holen
+        img_url = None
+        if isinstance(resp, dict):
+            img_url = resp.get("output", {}).get("image_url") or resp.get("image_url") or resp.get("result")
+        if img_url and isinstance(img_url, str) and img_url.startswith("http"):
+            try:
+                r = req.get(img_url, timeout=60)
+                if r.ok:
+                    with open(path, "wb") as f:
+                        f.write(r.content)
+                    saved = True
+            except:
+                pass
+    if not saved:
+        img = Image.new("RGB", size, color=(120, 90, 100))
+        img.save(path)
     # Im Charakter speichern
     refs = data.get("refs", [])
     if path not in refs:
