@@ -18,12 +18,12 @@ init_db()
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request, db: Session = Depends(get_db)):
     projects = db.query(Project).all()
-    return templates.TemplateResponse("index.html", {"request": request, "projects": projects})
+    return templates.TemplateResponse(request=request, name="index.html", context={"projects": projects})
 
 @app.get("/characters", response_class=HTMLResponse)
 async def characters_page(request: Request, db: Session = Depends(get_db)):
     chars = db.query(Character).all()
-    return templates.TemplateResponse("characters.html", {"request": request, "characters": chars})
+    return templates.TemplateResponse(request=request, name="characters.html", context={"characters": chars})
 
 @app.post("/characters/save")
 async def save_character(
@@ -43,7 +43,7 @@ async def save_character(
 @app.get("/locations", response_class=HTMLResponse)
 async def locations_page(request: Request, db: Session = Depends(get_db)):
     locs = db.query(Location).all()
-    return templates.TemplateResponse("locations.html", {"request": request, "locations": locs})
+    return templates.TemplateResponse(request=request, name="locations.html", context={"locations": locs})
 
 @app.post("/locations/save")
 async def save_location(name: str = Form(...), description_de: str = Form(""), db: Session = Depends(get_db)):
@@ -63,10 +63,16 @@ async def project_page(project_id: int, request: Request, db: Session = Depends(
     scenes = db.query(Scene).filter(Scene.project_id == project_id).order_by(Scene.order).all()
     characters = db.query(Character).all()
     locations = db.query(Location).all()
-    return templates.TemplateResponse("project.html", {
-        "request": request, "project": project, "scenes": scenes,
-        "characters": characters, "locations": locations
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="project.html",
+        context={
+            "project": project,
+            "scenes": scenes,
+            "characters": characters,
+            "locations": locations
+        }
+    )
 
 @app.post("/project/create")
 async def create_project(name: str = Form(...), synopsis: str = Form(""), db: Session = Depends(get_db)):
@@ -106,7 +112,7 @@ async def approve_scene(scene_id: int, db: Session = Depends(get_db)):
 @app.get("/gallery", response_class=HTMLResponse)
 async def gallery(request: Request, db: Session = Depends(get_db)):
     scenes = db.query(Scene).filter(Scene.keyframe_path.isnot(None)).all()
-    return templates.TemplateResponse("gallery.html", {"request": request, "scenes": scenes})
+    return templates.TemplateResponse(request=request, name="gallery.html", context={"scenes": scenes})
 
 @app.get("/prompt-preview")
 async def prompt_preview(scene_id: int, db: Session = Depends(get_db)):
