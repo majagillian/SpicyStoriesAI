@@ -252,6 +252,7 @@
 
   <div style="margin-top:20px;">
     <button type="submit" class="primary">Charakter speichern</button>
+    <button type="button" class="secondary" onclick="genCharRef()">Referenzbild generieren</button>
     <button type="button" onclick="copyCurrent()">Aktuellen Charakter kopieren</button>
   </div>
 </form>
@@ -307,6 +308,9 @@ document.getElementById('charForm').onsubmit = function() {
     eye_color: document.getElementById('eye_color').value,
     eye_shape: document.getElementById('eye_shape').value,
     face_features: document.getElementById('face_features').value,
+    skin_texture: document.getElementById('skin_texture')?.value || '',
+    glasses: document.getElementById('glasses')?.value || 'Nein',
+    glasses_model: document.getElementById('glasses_model')?.value || '',
     body_type: document.getElementById('body_type').value,
     body_free: document.getElementById('body_free').value,
     features: document.getElementById('features').value,
@@ -323,30 +327,45 @@ document.getElementById('charForm').onsubmit = function() {
 };
 
 function loadChar(data, name) {
+  if (typeof data === 'string') {
+    try { data = JSON.parse(data); } catch(e) { data = {}; }
+  }
   document.getElementById('name').value = name || '';
-  document.getElementById('gender').value = data.gender || 'Weiblich';
-  document.getElementById('age').value = data.age || '';
-  document.getElementById('skin').value = data.skin || 'Nicht festgelegt';
-  document.getElementById('skin_free').value = data.skin_free || '';
-  document.getElementById('undertone').value = data.undertone || 'Nicht festgelegt';
-  document.getElementById('hair_length').value = data.hair_length || 'Nicht festgelegt';
-  document.getElementById('hair_color').value = data.hair_color || 'Nicht festgelegt';
-  document.getElementById('hair_free').value = data.hair_free || '';
-  document.getElementById('hairstyle').value = data.hairstyle || 'Nicht festgelegt';
-  document.getElementById('beard').value = data.beard || 'Nicht festgelegt';
-  document.getElementById('face_shape').value = data.face_shape || 'Nicht festgelegt';
-  document.getElementById('face_free').value = data.face_free || '';
-  document.getElementById('eye_color').value = data.eye_color || 'Nicht festgelegt';
-  document.getElementById('eye_shape').value = data.eye_shape || '';
-  document.getElementById('face_features').value = data.face_features || '';
-  document.getElementById('body_type').value = data.body_type || 'Nicht festgelegt';
-  document.getElementById('body_free').value = data.body_free || '';
-  document.getElementById('features').value = data.features || '';
-  document.getElementById('seed').value = data.seed || '';
-  document.getElementById('intimate_active').checked = !!data.intimate_active;
-  document.getElementById('intimateBox').style.display = data.intimate_active ? 'block' : 'none';
-  if (data.anat) document.getElementById('anat').value = data.anat;
-  document.getElementById('anat').dispatchEvent(new Event('change'));
+  const set = (id, val, def='') => {
+    const el = document.getElementById(id);
+    if (el) el.value = val !== undefined && val !== null ? val : def;
+  };
+  set('gender', data.gender, 'Weiblich');
+  set('age', data.age);
+  set('skin', data.skin, 'Nicht festgelegt');
+  set('skin_free', data.skin_free);
+  set('undertone', data.undertone, 'Nicht festgelegt');
+  set('skin_texture', data.skin_texture, 'Nicht festgelegt');
+  set('hair_length', data.hair_length, 'Nicht festgelegt');
+  set('hair_color', data.hair_color, 'Nicht festgelegt');
+  set('hair_free', data.hair_free);
+  set('hairstyle', data.hairstyle, 'Nicht festgelegt');
+  set('beard', data.beard, 'Nicht festgelegt');
+  set('face_shape', data.face_shape, 'Nicht festgelegt');
+  set('face_free', data.face_free);
+  set('eye_color', data.eye_color, 'Nicht festgelegt');
+  set('eye_shape', data.eye_shape, 'Nicht festgelegt');
+  set('glasses', data.glasses, 'Nein');
+  set('glasses_model', data.glasses_model, 'Nicht festgelegt');
+  set('face_features', data.face_features);
+  set('body_type', data.body_type, 'Nicht festgelegt');
+  set('body_free', data.body_free);
+  set('features', data.features);
+  set('seed', data.seed);
+  const intimate = document.getElementById('intimate_active');
+  if (intimate) {
+    intimate.checked = !!data.intimate_active;
+    document.getElementById('intimateBox').style.display = data.intimate_active ? 'block' : 'none';
+  }
+  if (data.anat) set('anat', data.anat);
+  const anatEl = document.getElementById('anat');
+  if (anatEl) anatEl.dispatchEvent(new Event('change'));
+  alert('Charakter geladen: ' + name);
 }
 
 function copyCurrent() {
@@ -354,6 +373,16 @@ function copyCurrent() {
   if (!name) { alert('Bitte zuerst einen Charakter laden oder Namen eingeben'); return; }
   document.getElementById('name').value = name + ' (Kopie)';
   alert('Name auf Kopie geändert. Passe an und speichere.');
+}
+async function genCharRef() {
+  const name = document.getElementById('name').value || 'charakter';
+  const r = await fetch('/generate-ref-cheap', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: `name=${encodeURIComponent(name)}&typ=character`
+  });
+  const j = await r.json();
+  alert(j.ok ? 'Referenzbild erstellt: ' + j.filename : 'Fehler bei der Generierung');
 }
 </script>
 {% endblock %}
