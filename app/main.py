@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 import os, json, shutil, uuid
 from datetime import datetime
 from .database import init_db, get_db, Character, Location, Project, Scene, Jewelry, Clothing
-from .utils import translate_de_to_en, build_prompt, generate_filename, estimate_cost, build_locked_identity
+from .utils import translate_de_to_en, build_prompt, generate_filename, estimate_cost, build_locked_identity, call_generation_api
 
 app = FastAPI(title="SpicyStoriesAI")
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -194,6 +194,22 @@ async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
             "error": f"Zu viele Referenzbilder. Maximum: {max_total}"
         }, status_code=400)
 
+    # Prompt bauen
+    profiles = []
+    for name in data.get("characters", []):
+        char = db.query(Character).filter(Character.name == name).first()
+        if char and char.data:
+            profiles.append(f"{name}: {build_locked_identity(char.data)}")
+    prompt = build_prompt(profiles, data, data.get("location", ""))
+
+    # API-Call mit Referenzen
+    api_result = call_generation_api(
+        prompt=prompt,
+        references=refs,
+        is_video=False,
+        explicit=data.get("explicit", False)
+    )
+
     filename = generate_filename(project.name if project else "proj", scene.name or "scene", "Keyframe")
     path = f"outputs/{filename}"
     from PIL import Image
@@ -210,7 +226,8 @@ async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
         "path": path,
         "filename": filename,
         "references_used": len(refs),
-        "reference_details": refs
+        "reference_details": refs,
+        "api": api_result
     }
 
 @app.get("/health")

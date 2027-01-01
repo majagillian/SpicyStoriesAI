@@ -93,3 +93,55 @@ def estimate_cost(duration: int = 5, resolution: str = "720p", is_video: bool = 
         base *= 0.4  # Draft ist deutlich günstiger
         duration = min(duration, 3)
     return round(base * duration, 2)
+
+import json, os, requests
+
+def load_endpoints():
+    path = "endpoints.json"
+    if os.path.exists(path):
+        with open(path) as f:
+            return json.load(f)
+    return {}
+
+def call_generation_api(prompt: str, references: list, is_video: bool = False, explicit: bool = False, duration: int = 5) -> dict:
+    """
+    Bereitet den API-Call vor und führt ihn aus (oder Mock).
+    references: Liste von dicts mit 'path', 'type', 'name'
+    """
+    endpoints = load_endpoints()
+    key = "nsfw_video_endpoint" if is_video and explicit else \
+          "video_generation" if is_video else \
+          "nsfw_image_endpoint" if explicit else "image_generation"
+    
+    endpoint_id = endpoints.get(key, {}).get("endpoint_id", "")
+    api_key = os.getenv("RUNPOD_API_KEY", "")
+
+    # Payload mit Referenzen
+    payload = {
+        "input": {
+            "prompt": prompt,
+            "reference_images": [r["path"] for r in references],
+            "reference_details": references,
+            "duration": duration if is_video else None,
+            "explicit": explicit
+        }
+    }
+
+    if not endpoint_id or not api_key:
+        # Mock-Modus
+        return {
+            "ok": True,
+            "mode": "mock",
+            "message": "Kein Endpoint oder API-Key konfiguriert – Mock-Antwort",
+            "payload_preview": payload,
+            "references_sent": len(references)
+        }
+
+    # Echter Call (RunPod-Style)
+    url = f"https://api.runpod.ai/v2/{endpoint_id}/runsync"
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    try:
+        r = requests.post(url, json=payload, headers=headers, timeout=120)
+        return {"ok": r.ok, "status": r.status_code, "response": r.json(), "references_sent": len(references)}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
