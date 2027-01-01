@@ -1,14 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Projekte</h1>
-<form method="post" action="/project/create">
-  <input name="name" placeholder="Projektname" required>
-  <input name="synopsis" placeholder="Synopsis">
-  <button type="submit">Projekt anlegen</button>
-</form>
-<ul>
+<p class="hint">Erstelle und verwalte deine Geschichten.</p>
+
+<div class="card">
+  <h2>Neues Projekt</h2>
+  <form method="post" action="/project/create">
+    <label>Name <input name="name" required placeholder="z.B. Strandgeschichte"></label>
+    <label>Synopsis <textarea name="synopsis" placeholder="Kurze Inhaltsangabe"></textarea></label>
+    <button>Projekt erstellen</button>
+  </form>
+</div>
+
+<h2>Vorhandene Projekte</h2>
 {% for p in projects %}
-  <li><a href="/project/{{ p.id }}">{{ p.name }}</a> – {{ p.synopsis or '' }}</li>
+<div class="card">
+  <strong><a href="/project/{{ p.id }}" style="color:var(--accent);text-decoration:none;">{{ p.name }}</a></strong>
+  <div class="hint">{{ p.synopsis or "Keine Synopsis" }}</div>
+</div>
+{% else %}
+<p class="hint">Noch keine Projekte vorhanden.</p>
 {% endfor %}
-</ul>
 {% endblock %}

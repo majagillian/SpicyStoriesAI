@@ -1,15 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Galerie</h1>
-<p>Filter nach Charakter / Location möglich (UI-Erweiterung).</p>
-<div class="timeline">
+<p class="hint">Keyframes und generierte Bilder.</p>
+<div class="row">
 {% for s in scenes %}
-  <div>
+  <div class="card" style="flex:0 0 220px;">
     {% if s.keyframe_path %}
-      <img src="/{{ s.keyframe_path }}" width="200"><br>
-      {{ s.name }}
+      <img src="/{{ s.keyframe_path }}" style="width:100%;border-radius:8px;">
     {% endif %}
+    <div style="margin-top:8px;"><strong>{{ s.name }}</strong></div>
+    <div class="hint">Status: {{ s.status }}</div>
   </div>
+{% else %}
+  <p class="hint">Noch keine Keyframes vorhanden.</p>
 {% endfor %}
 </div>
 {% endblock %}
