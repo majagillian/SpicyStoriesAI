@@ -407,3 +407,25 @@ async def assemble_ffmpeg(project_id: int, db: Session = Depends(get_db)):
         return {"ok": True, "output": out_path, "clips": len(scenes)}
     except Exception as e:
         return {"ok": False, "error": str(e)}
+
+@app.post("/generate-ref-cheap")
+async def generate_ref_cheap(
+    name: str = Form(...),
+    typ: str = Form("location"),  # location, clothing, jewelry
+    description: str = Form("")
+):
+    """Generiert ein günstiges Referenzbild (Mock, immer billigstes Modell)."""
+    filename = generate_filename("ref", name, typ, "png")
+    path = f"outputs/{filename}"
+    from PIL import Image
+    img = Image.new("RGB", (512, 512), color=(90, 70, 110))
+    img.save(path)
+    cost = 0.01  # günstigstes Modell
+    return {
+        "ok": True,
+        "path": path,
+        "filename": filename,
+        "model": "cheapest",
+        "cost": cost,
+        "type": typ
+    }
