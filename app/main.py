@@ -563,7 +563,11 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         extra = "full body, front view, standing, neutral pose"
         size = (512, 768)
         suffix = "Ref_Fullbody"
-    prompt = f"{identity}, completely nude, fully naked, no clothing, no underwear, {extra}, studio lighting, photorealistic"
+    breast = data.get("breast_size", "")
+    breast_note = ""
+    if breast and breast != "Nicht festgelegt":
+        breast_note = f", {breast.lower()} breasts, large breasts" if "groß" in breast.lower() or "very" in breast.lower() else f", {breast.lower()} breasts"
+    prompt = f"{identity}{breast_note}, completely nude, fully naked, no clothing, no underwear, no panties, bare skin, {extra}, studio lighting, photorealistic"
     filename = generate_filename("char", char.name, suffix, "png")
     path = f"outputs/{filename}"
     # Echter API-Call an Flux (günstigstes Modell)
