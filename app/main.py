@@ -4,6 +4,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 import os, json, shutil, uuid
+from dotenv import load_dotenv
+load_dotenv()
 from datetime import datetime
 from .database import init_db, get_db, Character, Location, Project, Scene, Jewelry, Clothing
 from .utils import translate_de_to_en, build_prompt, generate_filename, estimate_cost, build_locked_identity, call_generation_api
