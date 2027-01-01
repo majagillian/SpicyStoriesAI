@@ -21,8 +21,8 @@
     </label>
     <label>Beschreibung <textarea name="description"></textarea></label>
     <button>Speichern</button>
-    <button type="button" class="secondary" onclick="alert('Referenzbild generieren (Mock)')">Referenzbild generieren</button>
-    <button type="button" class="secondary" onclick="alert('Referenzbild generieren (Mock)')">Referenzbild generieren</button>
+    <button type="button" class="secondary" onclick="genCheapRef(this.closest('form').action.includes('jewelry') ? 'jewelry' : 'clothing')">Referenzbild generieren</button>
+    <button type="button" class="secondary" onclick="genCheapRef(this.closest('form').action.includes('jewelry') ? 'jewelry' : 'clothing')">Referenzbild generieren</button>
   </form>
 </div>
 
@@ -41,7 +41,7 @@
     <label>Name <input name="name" required></label>
     <label>Beschreibung <textarea name="description"></textarea></label>
     <button>Speichern</button>
-    <button type="button" class="secondary" onclick="alert('Referenzbild generieren (Mock)')">Referenzbild generieren</button>
+    <button type="button" class="secondary" onclick="genCheapRef(this.closest('form').action.includes('jewelry') ? 'jewelry' : 'clothing')">Referenzbild generieren</button>
   </form>
 </div>
 
@@ -54,3 +54,17 @@
   </ul>
 </div>
 {% endblock %}
+
+<script>
+async function genCheapRef(typ) {
+  const name = document.querySelector('input[name="name"]')?.value || 'unnamed';
+  const desc = document.querySelector('textarea[name="description"]')?.value || '';
+  const r = await fetch('/generate-ref-cheap', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: `name=${encodeURIComponent(name)}&typ=${typ}&description=${encodeURIComponent(desc)}`
+  });
+  const j = await r.json();
+  alert(j.ok ? `Referenzbild erstellt (günstigstes Modell): ${j.filename} – Kosten: ${j.cost}$` : 'Fehler');
+}
+</script>

@@ -5,8 +5,21 @@
   <input name="name" placeholder="Name" required>
   <textarea name="description_de" placeholder="Beschreibung auf Deutsch"></textarea>
   <button>Speichern</button>
-  <button type="button" class="secondary" onclick="alert('Referenzbild-Generierung für Location (Mock)')">Referenzbild generieren</button>
+  <button type="button" class="secondary" onclick="genCheapRef('location')">Referenzbild generieren</button>
 </form>
+<script>
+async function genCheapRef(typ) {
+  const name = document.querySelector('input[name="name"]')?.value || 'unnamed';
+  const desc = document.querySelector('textarea')?.value || '';
+  const r = await fetch('/generate-ref-cheap', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: `name=${encodeURIComponent(name)}&typ=${typ}&description=${encodeURIComponent(desc)}`
+  });
+  const j = await r.json();
+  alert(j.ok ? `Referenzbild erstellt (günstigstes Modell): ${j.filename} – Kosten: ${j.cost}$` : 'Fehler');
+}
+</script>
 <ul>
 {% for l in locations %}
   <li><strong>{{ l.name }}</strong>: {{ l.description_de }}</li>
