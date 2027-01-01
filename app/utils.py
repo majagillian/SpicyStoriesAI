@@ -98,10 +98,27 @@ import json, os, requests
 
 def load_endpoints():
     path = "endpoints.json"
+    data = {}
     if os.path.exists(path):
         with open(path) as f:
-            return json.load(f)
-    return {}
+            data = json.load(f)
+    # Fallback auf Umgebungsvariablen
+    env_map = {
+        "image_generation": "IMAGE_ENDPOINT_ID",
+        "video_generation": "VIDEO_ENDPOINT_ID",
+        "nsfw_image_endpoint": "NSFW_IMAGE_ENDPOINT_ID",
+        "nsfw_video_endpoint": "NSFW_VIDEO_ENDPOINT_ID",
+        "cheap_image": "CHEAP_IMAGE_ENDPOINT_ID",
+    }
+    for key, env_var in env_map.items():
+        if key not in data:
+            data[key] = {}
+        if not data[key].get("endpoint_id"):
+            val = os.getenv(env_var, "")
+            if val:
+                data[key]["endpoint_id"] = val
+                data[key]["provider"] = "runpod"
+    return data
 
 def call_generation_api(prompt: str, references: list, is_video: bool = False, explicit: bool = False, duration: int = 5, seed: int = None) -> dict:
     """

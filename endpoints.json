@@ -2,18 +2,27 @@
   "image_generation": {
     "provider": "runpod",
     "endpoint_id": "",
-    "notes": "Für Keyframes. Leer lassen und LOCAL nutzen oder eintragen."
+    "notes": "SFW Keyframes / Bilder. Endpoint-ID aus RunPod eintragen."
   },
   "video_generation": {
     "provider": "runpod",
     "endpoint_id": "",
-    "notes": "Image-to-Video Endpoint"
+    "notes": "SFW Image-to-Video. Endpoint-ID aus RunPod eintragen."
   },
   "nsfw_image_endpoint": {
-    "endpoint_id": ""
+    "provider": "runpod",
+    "endpoint_id": "",
+    "notes": "NSFW Keyframes. Separater Endpoint falls nötig."
   },
   "nsfw_video_endpoint": {
-    "endpoint_id": ""
+    "provider": "runpod",
+    "endpoint_id": "",
+    "notes": "NSFW Video. Separater Endpoint falls nötig."
+  },
+  "cheap_image": {
+    "provider": "runpod",
+    "endpoint_id": "",
+    "notes": "Günstigstes Modell für Referenzbilder (Locations, Kleidung, Schmuck)."
   },
   "local_image": {
     "enabled": false,
