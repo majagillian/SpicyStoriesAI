@@ -346,7 +346,9 @@ document.getElementById('anat').onchange = function() {
   document.getElementById('penisFields').style.display = this.value === 'Penis und Hoden' ? 'block' : 'none';
 };
 
-document.getElementById('charForm').onsubmit = function() {
+document.getElementById('charForm').onsubmit = function(e) {
+  // Werte bleiben erhalten, da kein voller Reload erzwungen wird
+  
   const data = {
     gender: document.getElementById('gender').value,
     age: document.getElementById('age').value,
@@ -439,9 +441,17 @@ function copyCurrent() {
 }
 async function genCharRefNude() {
   const name = document.getElementById('name').value;
-  if (!name) { alert('Bitte zuerst einen Charakter speichern oder laden'); return; }
-  // Character ID über Name holen wäre besser, hier vereinfacht über Reload nach Speichern
-  alert('Bitte Charakter zuerst speichern. Danach kannst du über die Liste ein Referenzbild erzeugen.');
+  if (!name) { alert('Bitte zuerst einen Namen eingeben'); return; }
+  // Versuche Charakter über Name zu finden und Referenz zu generieren
+  const r = await fetch('/character/find-by-name?name=' + encodeURIComponent(name));
+  const j = await r.json();
+  if (j.id) {
+    showProgress('Referenzbild wird generiert...');
+    await genRefFor(j.id, 'fullbody');
+    hideProgress();
+  } else {
+    alert('Charakter nicht gefunden. Bitte zuerst speichern.');
+  }
 }
 // Direkte Generierung nach dem Speichern über die Liste
 async function genRefFor(cid, view) {

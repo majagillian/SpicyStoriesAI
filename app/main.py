@@ -620,3 +620,10 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         "api_mode": api_result.get("mode"),
         "api_error": api_result.get("error")
     }
+
+@app.get("/character/find-by-name")
+async def find_char_by_name(name: str, db: Session = Depends(get_db)):
+    char = db.query(Character).filter(Character.name == name).first()
+    if char:
+        return {"id": char.id, "name": char.name}
+    return {"id": None}
