@@ -43,12 +43,15 @@
           </select>
         </label>
         <label>Hautbeschaffenheit
-          <select id="skin_texture" multiple size="3">
+          <select id="skin_texture">
+            <option>Nicht festgelegt</option>
             <option>Glatt</option>
             <option>Natürlich</option>
             <option>Sommersprossen</option>
             <option>Sichtbare Poren</option>
-            <option>Falten</option>
+            <option>Leichte Falten</option>
+            <option>Reife Haut</option>
+            <option>Sehr glatt / retuschiert</option>
           </select>
         </label>
       </div>
@@ -141,7 +144,36 @@
         </label>
       </div>
       <div class="col">
-        <label>Augenform <input id="eye_shape" placeholder="z.B. mandelförmig, groß"></label>
+        <label>Augenform
+          <select id="eye_shape">
+            <option>Nicht festgelegt</option>
+            <option>Mandelförmig</option>
+            <option>Rund</option>
+            <option>Schmal</option>
+            <option>Groß</option>
+            <option>Schlupflid</option>
+            <option>Geschwungen</option>
+            <option>Katzenartig</option>
+          </select>
+        </label>
+        <label>Brille
+          <select id="glasses">
+            <option>Nein</option>
+            <option>Ja</option>
+          </select>
+        </label>
+        <label>Brillenmodell
+          <select id="glasses_model">
+            <option>Nicht festgelegt</option>
+            <option>Rechteckig</option>
+            <option>Rund</option>
+            <option>Pilotenbrille / Aviator</option>
+            <option>Cat-Eye</option>
+            <option>Randlos</option>
+            <option>Dickrandig</option>
+            <option>Oversized</option>
+          </select>
+        </label>
         <label>Besondere Gesichtsmerkmale <input id="face_features" placeholder="z.B. Schönheitsfleck, Grübchen"></label>
       </div>
     </div>
