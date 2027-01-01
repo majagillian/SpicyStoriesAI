@@ -146,16 +146,16 @@ def call_generation_api(prompt: str, references: list, is_video: bool = False, e
     # Payload im Format der RunPod Endpoints (Flux / Wan)
     ref_paths = [r.get("path") for r in references if r.get("path")]
     if is_video:
+        # Format angepasst an die funktionierenden Curl-Beispiele
         payload = {
             "input": {
                 "prompt": prompt[:1500],
                 "image": ref_paths[0] if ref_paths else "",
-                "num_inference_steps": 30,
-                "guidance": 5,
                 "negative_prompt": "deformed, bad anatomy, blurry, watermark",
-                "size": "1280*720",
+                "size": "720p",
                 "duration": duration or 5,
-                "seed": seed if seed else -1,
+                "seed": seed if seed is not None else -1,
+                "enable_prompt_expansion": False,
                 "enable_safety_checker": not explicit
             }
         }
