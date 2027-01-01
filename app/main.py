@@ -155,26 +155,43 @@ async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
     project = db.query(Project).get(scene.project_id)
     data = scene.data or {}
 
-    # Referenzbilder sammeln
+    # Optimierte Referenz-Sammlung (Priorität: Master-Portrait > weitere Char-Refs > Location)
     refs = []
-    # Charaktere
+    char_ref_count = 0
+    max_per_char = 2
+    max_total = 4 if data.get("explicit") else 5
+
+    # 1. Charaktere (Master zuerst)
     for name in data.get("characters", []):
         char = db.query(Character).filter(Character.name == name).first()
-        if char and char.data and char.data.get("refs"):
-            refs.extend(char.data.get("refs", [])[:2])  # max 2 pro Charakter
-    # Location
-    loc_name = data.get("location")
-    if loc_name:
-        loc = db.query(Location).filter(Location.name == loc_name).first()
-        # Location refs would be stored similarly; mock for now
-        if hasattr(loc, "reference_paths") and loc.reference_paths:
-            refs.extend(loc.reference_paths[:1])
+        if not char or not char.data:
+            continue
+        char_refs = char.data.get("refs", [])
+        if not char_refs:
+            continue
+        # Master-Portrait (erstes Bild) hat höchste Priorität
+        if char_refs:
+            refs.append({"path": char_refs[0], "type": "character_master", "name": name, "priority": 1})
+            char_ref_count += 1
+        # Weitere Refs nur wenn Platz
+        for extra in char_refs[1:max_per_char]:
+            if len(refs) < max_total - 1:  # Platz für Location lassen
+                refs.append({"path": extra, "type": "character", "name": name, "priority": 2})
 
-    # Limit prüfen (Beispiel: max 5)
-    max_refs = 4 if data.get("explicit") else 5
-    if len(refs) > max_refs:
+    # 2. Location (niedrigere Priorität, max 1)
+    loc_name = data.get("location")
+    if loc_name and len(refs) < max_total:
+        loc = db.query(Location).filter(Location.name == loc_name).first()
+        loc_refs = getattr(loc, "reference_paths", None) or (loc.data.get("refs") if hasattr(loc, "data") and loc.data else [])
+        if loc_refs:
+            refs.append({"path": loc_refs[0], "type": "location", "name": loc_name, "priority": 3})
+
+    # Sortieren nach Priorität und auf Limit kürzen
+    refs = sorted(refs, key=lambda x: x["priority"])[:max_total]
+
+    if len(refs) > max_total:
         return JSONResponse({
-            "error": f"Zu viele Referenzbilder ({len(refs)}). Maximum für dieses Modell: {max_refs}"
+            "error": f"Zu viele Referenzbilder. Maximum: {max_total}"
         }, status_code=400)
 
     filename = generate_filename(project.name if project else "proj", scene.name or "scene", "Keyframe")
@@ -193,7 +210,7 @@ async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
         "path": path,
         "filename": filename,
         "references_used": len(refs),
-        "reference_paths": refs
+        "reference_details": refs
     }
 
 @app.get("/health")
