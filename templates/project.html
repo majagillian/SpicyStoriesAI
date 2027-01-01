@@ -59,7 +59,9 @@
   <label>Auflösung<select id="resolution"><option>720p</option><option>480p</option></select></label>
   <label>Dauer<select id="duration"><option value="5">5s</option><option value="4">4s</option></select></label>
   <label><input type="checkbox" id="naked"> Komplett nackt</label>
-  <label><input type="checkbox" id="explicit"> Explizit (NSFW)</label>
+  <label><input type="checkbox" id="explicit" onchange="updateLimits()"> Explizit (NSFW)</label>
+  <div id="modelInfo" class="hint">Modell: Wan SFW · Max. Dauer: 10s · Max. Ref: 5</div>
+  <div id="refError" class="error" style="display:none;color:#f87171;">Zu viele Referenzbilder für dieses Modell!</div>
   <button onclick="saveScene()">Speichern</button>
   <button onclick="previewPrompt()">Prompt-Vorschau (DE→EN)</button>
   <button onclick="genKeyframe(currentScene)">Keyframe generieren</button>
@@ -67,7 +69,26 @@
 </div>
 
 <script>
-let currentScene = null;
+async function updateLimits() {
+  const ex = document.getElementById('explicit').checked;
+  const r = await fetch(`/model-limits?explicit=${ex}`);
+  const lim = await r.json();
+  document.getElementById('modelInfo').textContent = 
+    `Modell: ${ex ? 'Wan NSFW' : 'Wan SFW'} · Max. Dauer: ${lim.max_duration.length ? Math.max(...lim.max_duration)+'s' : 'nur Bild'} · Max. Ref: ${lim.max_refs}`;
+  // Update duration select
+  const dur = document.getElementById('duration');
+  dur.innerHTML = '';
+  if (lim.max_duration.length === 0) {
+    dur.innerHTML = '<option>Nur Keyframe</option>';
+  } else {
+    lim.max_duration.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s; o.textContent = s + 's';
+      dur.appendChild(o);
+    });
+  }
+}
+updateLimits();
 function editScene(id){ currentScene = id; document.getElementById('editor').style.display='block'; }
 async function saveScene(){
   const data = {

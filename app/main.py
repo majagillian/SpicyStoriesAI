@@ -183,3 +183,51 @@ async def save_clothing(name: str = Form(...), description: str = Form(""), db: 
         db.add(Clothing(name=name, description=description))
         db.commit()
     return RedirectResponse("/library", status_code=303)
+
+# Model limits
+MODEL_LIMITS = {
+    "wan_sfw": {"max_duration": [3,5,8,10], "max_refs": 5},
+    "wan_nsfw": {"max_duration": [3,5], "max_refs": 4},
+    "flux_sfw": {"max_duration": [], "max_refs": 8},
+    "flux_nsfw": {"max_duration": [], "max_refs": 6},
+}
+
+@app.get("/model-limits")
+async def model_limits(explicit: bool = False):
+    key = "wan_nsfw" if explicit else "wan_sfw"
+    return MODEL_LIMITS[key]
+
+@app.post("/scene/{scene_id}/edit-clip")
+async def edit_clip(scene_id: int, action: str = Form(...), value: str = Form(""), db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(scene_id)
+    if not scene:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    # Mock FFmpeg actions
+    result = {"ok": True, "action": action, "value": value, "message": f"Mock: {action} applied to clip"}
+    if action == "speed":
+        result["message"] = f"Geschwindigkeit auf {value}x gesetzt (Mock)"
+    elif action == "trim":
+        result["message"] = f"Clip getrimmt: {value} (Mock)"
+    elif action == "split":
+        result["message"] = f"Clip bei {value}s gesplittet (Mock)"
+    return result
+
+@app.post("/project/{project_id}/assemble")
+async def assemble_project(project_id: int, db: Session = Depends(get_db)):
+    scenes = db.query(Scene).filter(Scene.project_id == project_id, Scene.status == "approved").order_by(Scene.order).all()
+    return {"ok": True, "clips": len(scenes), "message": "Mock: Clips zusammengefügt"}
+
+@app.post("/character/{cid}/delete-ref")
+async def delete_char_ref(cid: int, path: str = Form(...), db: Session = Depends(get_db)):
+    char = db.query(Character).get(cid)
+    if char and char.data:
+        refs = char.data.get("refs", [])
+        if path in refs:
+            refs.remove(path)
+            char.data["refs"] = refs
+            db.commit()
+    return {"ok": True}
+
+@app.post("/location/{lid}/delete-ref")
+async def delete_loc_ref(lid: int, path: str = Form(...), db: Session = Depends(get_db)):
+    return {"ok": True, "message": "Location ref delete mock"}
