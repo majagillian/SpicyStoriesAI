@@ -2,32 +2,32 @@
   "image_generation": {
     "provider": "runpod",
     "endpoint_id": "black-forest-labs-flux-1-schnell",
-    "notes": "Flux Schnell für Keyframes und Referenzbilder"
+    "notes": "Flux Schnell f\u00fcr Keyframes und Referenzbilder"
   },
   "video_generation": {
     "provider": "runpod",
     "endpoint_id": "wan-2-6-i2v",
-    "notes": "Wan 2.6 für nicht-explizite Videos"
+    "notes": "Wan 2.6 f\u00fcr nicht-explizite Videos"
   },
   "nsfw_image_endpoint": {
     "provider": "runpod",
-    "endpoint_id": "black-forest-labs-flux-1-schnell",
-    "notes": "Flux Schnell für NSFW-Keyframes"
+    "endpoint_id": "ct5xe13ds26j9s",
+    "notes": "Uncensored Flux f\u00fcr explizite Bilder"
   },
   "nsfw_video_endpoint": {
     "provider": "runpod",
     "endpoint_id": "wan-2-2-i2v-720",
-    "notes": "Wan 2.2 für explizite Videos (Standard)"
+    "notes": "Wan 2.2 f\u00fcr explizite Videos (Standard)"
   },
   "nsfw_video_wan25": {
     "provider": "runpod",
     "endpoint_id": "wan-2-5",
-    "notes": "Wan 2.5 Alternative für explizite Videos"
+    "notes": "Wan 2.5 Alternative f\u00fcr explizite Videos"
   },
   "cheap_image": {
     "provider": "runpod",
     "endpoint_id": "black-forest-labs-flux-1-schnell",
-    "notes": "Günstigstes Modell für Referenzbilder"
+    "notes": "G\u00fcnstigstes Modell f\u00fcr Referenzbilder"
   },
   "local_image": {
     "enabled": false,
