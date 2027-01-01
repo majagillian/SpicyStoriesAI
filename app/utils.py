@@ -103,45 +103,74 @@ def load_endpoints():
             return json.load(f)
     return {}
 
-def call_generation_api(prompt: str, references: list, is_video: bool = False, explicit: bool = False, duration: int = 5) -> dict:
+def call_generation_api(prompt: str, references: list, is_video: bool = False, explicit: bool = False, duration: int = 5, seed: int = None) -> dict:
     """
-    Bereitet den API-Call vor und führt ihn aus (oder Mock).
-    references: Liste von dicts mit 'path', 'type', 'name'
+    Robuster API-Call mit klarer Payload-Struktur und Fehlerbehandlung.
+    references: Liste von dicts {'path', 'type', 'name', 'priority'}
     """
     endpoints = load_endpoints()
-    key = "nsfw_video_endpoint" if is_video and explicit else \
-          "video_generation" if is_video else \
-          "nsfw_image_endpoint" if explicit else "image_generation"
-    
-    endpoint_id = endpoints.get(key, {}).get("endpoint_id", "")
+    if is_video:
+        key = "nsfw_video_endpoint" if explicit else "video_generation"
+    else:
+        key = "nsfw_image_endpoint" if explicit else "image_generation"
+
+    cfg = endpoints.get(key, {})
+    endpoint_id = cfg.get("endpoint_id", "")
     api_key = os.getenv("RUNPOD_API_KEY", "")
 
-    # Payload mit Referenzen
+    # Saubere Payload
+    ref_paths = [r.get("path") for r in references if r.get("path")]
     payload = {
         "input": {
-            "prompt": prompt,
-            "reference_images": [r["path"] for r in references],
-            "reference_details": references,
+            "prompt": prompt[:2000],  # Länge begrenzen
+            "negative_prompt": "deformed, bad anatomy, inconsistent face, blurry, watermark, extra limbs",
+            "reference_images": ref_paths[:5],
+            "num_references": len(ref_paths[:5]),
             "duration": duration if is_video else None,
+            "seed": seed,
             "explicit": explicit
         }
     }
 
-    if not endpoint_id or not api_key:
-        # Mock-Modus
-        return {
-            "ok": True,
-            "mode": "mock",
-            "message": "Kein Endpoint oder API-Key konfiguriert – Mock-Antwort",
-            "payload_preview": payload,
-            "references_sent": len(references)
-        }
+    result = {
+        "mode": "mock" if not (endpoint_id and api_key) else "live",
+        "endpoint": key,
+        "references_sent": len(ref_paths[:5]),
+        "payload_preview": {k: v for k, v in payload["input"].items() if k != "prompt"}
+    }
 
-    # Echter Call (RunPod-Style)
+    if not endpoint_id or not api_key:
+        result["ok"] = True
+        result["message"] = "Mock-Modus: Kein API-Key oder Endpoint konfiguriert"
+        return result
+
     url = f"https://api.runpod.ai/v2/{endpoint_id}/runsync"
-    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+
     try:
-        r = requests.post(url, json=payload, headers=headers, timeout=120)
-        return {"ok": r.ok, "status": r.status_code, "response": r.json(), "references_sent": len(references)}
+        r = requests.post(url, json=payload, headers=headers, timeout=180)
+        result["status_code"] = r.status_code
+        if r.ok:
+            result["ok"] = True
+            result["response"] = r.json()
+        else:
+            result["ok"] = False
+            result["error"] = f"API-Fehler {r.status_code}"
+            try:
+                result["details"] = r.json()
+            except:
+                result["details"] = r.text[:500]
+    except requests.exceptions.Timeout:
+        result["ok"] = False
+        result["error"] = "Timeout – der Endpoint hat zu lange gebraucht"
+    except requests.exceptions.RequestException as e:
+        result["ok"] = False
+        result["error"] = f"Verbindungsfehler: {str(e)}"
     except Exception as e:
-        return {"ok": False, "error": str(e)}
+        result["ok"] = False
+        result["error"] = f"Unerwarteter Fehler: {str(e)}"
+
+    return result

@@ -203,11 +203,19 @@ async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
     prompt = build_prompt(profiles, data, data.get("location", ""))
 
     # API-Call mit Referenzen
+    # Seed aus erstem Charakter holen falls vorhanden
+    seed = None
+    if data.get("characters"):
+        first = db.query(Character).filter(Character.name == data["characters"][0]).first()
+        if first and first.data:
+            seed = first.data.get("seed")
+
     api_result = call_generation_api(
         prompt=prompt,
         references=refs,
         is_video=False,
-        explicit=data.get("explicit", False)
+        explicit=data.get("explicit", False),
+        seed=seed
     )
 
     filename = generate_filename(project.name if project else "proj", scene.name or "scene", "Keyframe")
