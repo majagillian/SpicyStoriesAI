@@ -300,12 +300,12 @@
 <h2>Vorhandene Charaktere</h2>
 <ul id="charList">
 {% for c in characters %}
-  <li style="margin-bottom:16px; padding:10px; background:#1a1a22; border-radius:8px;">
+  <li style="margin-bottom:16px; padding:10px; background:#1a1a22; border-radius:8px;" data-char-id="{{ c.id }}">
     <strong>{{ c.name }}</strong>
     <button type="button" class="load-btn" data-name="{{ c.name }}" data-json='{{ c.data | tojson }}'>Laden / Bearbeiten</button>
     <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'portrait')">Portrait neu</button>
     <button type="button" class="secondary" onclick="genRefFor({{ c.id }}, 'fullbody')">Ganzkörper neu</button>
-    <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+    <div class="ref-images" style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
       {% if c.data and c.data.refs %}
         {% for ref in c.data.refs %}
           <div style="position:relative;">
@@ -447,10 +447,21 @@ async function genRefFor(cid, view) {
   const r = await fetch(`/character/${cid}/generate-ref`, {method:'POST', body});
   const j = await r.json();
   if (j.ok) {
-    alert((view === 'portrait' ? 'Portrait' : 'Ganzkörper') + ' erstellt: ' + j.filename);
-    location.reload();
+    alert((view === 'portrait' ? 'Portrait' : 'Ganzkörper') + ' erstellt.\n' +
+          (j.saved_from_api ? 'Echtes Bild von der API.' : 'Platzhalter (API hat kein Bild geliefert).') +
+          (j.api_error ? '\nFehler: ' + j.api_error : ''));
+    // Bild sofort anzeigen
+    const container = document.querySelector(`[data-char-id="${cid}"] .ref-images`);
+    if (container && j.path) {
+      const img = document.createElement('img');
+      img.src = '/' + j.path + '?t=' + Date.now();
+      img.style.cssText = 'width:100px;height:130px;object-fit:cover;border-radius:6px;margin:4px;';
+      container.prepend(img);
+    } else {
+      location.reload();
+    }
   } else {
-    alert(j.error || 'Fehler');
+    alert(j.error || 'Fehler bei der Generierung');
   }
 }
 

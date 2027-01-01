@@ -611,4 +611,12 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
     data["refs"] = refs
     char.data = data
     db.commit()
-    return {"ok": True, "path": path, "filename": filename, "nude": True}
+    return {
+        "ok": True,
+        "path": path,
+        "filename": filename,
+        "nude": True,
+        "saved_from_api": saved,
+        "api_mode": api_result.get("mode"),
+        "api_error": api_result.get("error")
+    }
