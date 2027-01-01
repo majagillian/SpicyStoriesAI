@@ -25,4 +25,18 @@ async function genCheapRef(typ) {
   <li><strong>{{ l.name }}</strong>: {{ l.description_de }}</li>
 {% endfor %}
 </ul>
+<h2>Vorhandene Locations</h2>
+{% for l in locations %}
+<div class="card">
+  <strong>{{ l.name }}</strong>
+  <div class="hint">{{ l.description_de }}</div>
+  {% if l.reference_paths %}
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      {% for ref in l.reference_paths %}
+        <img src="/{{ ref }}" style="width:120px; height:80px; object-fit:cover; border-radius:6px;">
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endfor %}
 {% endblock %}

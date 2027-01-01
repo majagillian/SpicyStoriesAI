@@ -422,22 +422,47 @@ async def assemble_ffmpeg(project_id: int, db: Session = Depends(get_db)):
 @app.post("/generate-ref-cheap")
 async def generate_ref_cheap(
     name: str = Form(...),
-    typ: str = Form("location"),  # location, clothing, jewelry
-    description: str = Form("")
+    typ: str = Form("location"),
+    description: str = Form(""),
+    db: Session = Depends(get_db)
 ):
-    """Generiert ein günstiges Referenzbild (Mock, immer billigstes Modell)."""
+    """Generiert ein günstiges Referenzbild und speichert den Pfad."""
     filename = generate_filename("ref", name, typ, "png")
     path = f"outputs/{filename}"
     from PIL import Image
     img = Image.new("RGB", (512, 512), color=(90, 70, 110))
     img.save(path)
-    cost = 0.01  # günstigstes Modell
+    # Pfad am Objekt speichern
+    if typ == "location":
+        loc = db.query(Location).filter(Location.name == name).first()
+        if loc:
+            refs = loc.reference_paths or []
+            if path not in refs:
+                refs.append(path)
+            loc.reference_paths = refs
+            db.commit()
+    elif typ == "jewelry":
+        item = db.query(Jewelry).filter(Jewelry.name == name).first()
+        if item:
+            refs = item.reference_paths or []
+            if path not in refs:
+                refs.append(path)
+            item.reference_paths = refs
+            db.commit()
+    elif typ == "clothing":
+        item = db.query(Clothing).filter(Clothing.name == name).first()
+        if item:
+            refs = item.reference_paths or []
+            if path not in refs:
+                refs.append(path)
+            item.reference_paths = refs
+            db.commit()
     return {
         "ok": True,
         "path": path,
         "filename": filename,
         "model": "cheapest",
-        "cost": cost,
+        "cost": 0.01,
         "type": typ
     }
 
