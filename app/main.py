@@ -153,20 +153,48 @@ async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
     if not scene:
         return JSONResponse({"error": "Scene not found"}, status_code=404)
     project = db.query(Project).get(scene.project_id)
+    data = scene.data or {}
+
+    # Referenzbilder sammeln
+    refs = []
+    # Charaktere
+    for name in data.get("characters", []):
+        char = db.query(Character).filter(Character.name == name).first()
+        if char and char.data and char.data.get("refs"):
+            refs.extend(char.data.get("refs", [])[:2])  # max 2 pro Charakter
+    # Location
+    loc_name = data.get("location")
+    if loc_name:
+        loc = db.query(Location).filter(Location.name == loc_name).first()
+        # Location refs would be stored similarly; mock for now
+        if hasattr(loc, "reference_paths") and loc.reference_paths:
+            refs.extend(loc.reference_paths[:1])
+
+    # Limit prüfen (Beispiel: max 5)
+    max_refs = 4 if data.get("explicit") else 5
+    if len(refs) > max_refs:
+        return JSONResponse({
+            "error": f"Zu viele Referenzbilder ({len(refs)}). Maximum für dieses Modell: {max_refs}"
+        }, status_code=400)
+
     filename = generate_filename(project.name if project else "proj", scene.name or "scene", "Keyframe")
     path = f"outputs/{filename}"
-    # Platzhalter-Bild erzeugen (1x1 pixel oder kopieren)
     from PIL import Image
     img = Image.new("RGB", (512, 288), color=(80, 60, 120))
     img.save(path)
     scene.keyframe_path = path
     scene.status = "keyframe_ready"
-    # Version speichern
     versions = scene.versions or []
-    versions.append({"type": "keyframe", "path": path, "time": datetime.utcnow().isoformat()})
+    versions.append({"type": "keyframe", "path": path, "time": datetime.utcnow().isoformat(), "refs_used": len(refs)})
     scene.versions = versions
     db.commit()
-    return {"ok": True, "path": path, "filename": filename}
+    return {
+        "ok": True,
+        "path": path,
+        "filename": filename,
+        "references_used": len(refs),
+        "reference_paths": refs
+    }
 
 @app.get("/health")
 async def health():

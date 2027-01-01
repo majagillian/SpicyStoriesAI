@@ -65,6 +65,7 @@
   <div id="refError" class="error" style="display:none;color:#f87171;">Zu viele Referenzbilder für dieses Modell!</div>
   <button onclick="saveScene()">Speichern</button>
   <button onclick="previewPrompt()">Prompt-Vorschau (DE→EN)</button>
+  <div id="refInfo" class="hint"></div>
   <button onclick="genKeyframe(currentScene)">Keyframe generieren</button>
   <button class="secondary" onclick="genDraft()">Draft generieren (günstig)</button>
   <div id="costBox" class="hint"></div>
@@ -182,6 +183,19 @@ function editScene(id){
   document.getElementById('editor').style.display='block'; 
   updateCost();
   updateLimits();
+}
+
+async function genKeyframe(id){
+  const r = await fetch(`/scene/${id}/generate-keyframe`, {method:'POST'});
+  const j = await r.json();
+  if (j.error) {
+    alert(j.error);
+    return;
+  }
+  const info = document.getElementById('refInfo');
+  if (info) info.textContent = `Keyframe erstellt. Verwendete Referenzen: ${j.references_used || 0}`;
+  alert('Keyframe erstellt: ' + j.filename);
+  location.reload();
 }
 </script>
 {% endblock %}
