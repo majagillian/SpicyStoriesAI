@@ -309,8 +309,9 @@
     <div class="ref-images" style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
       {% if c.data and c.data.refs %}
         {% for ref in c.data.refs %}
-          <div style="position:relative;">
-            <img src="/{{ ref }}" style="width:100px; height:130px; object-fit:cover; border-radius:6px;" title="{{ ref }}">
+          <div style="position:relative; display:inline-block;">
+            <img src="/{{ ref }}" style="width:100px; height:130px; object-fit:cover; border-radius:6px; cursor:pointer;" onclick="openFullscreen(this.src)" title="Klicken für Vollbild">
+            <button type="button" onclick="deleteRef({{ c.id }}, '{{ ref }}')" style="position:absolute; top:2px; right:2px; background:#c00; color:#fff; border:none; border-radius:50%; width:18px; height:18px; font-size:12px; cursor:pointer;">×</button>
           </div>
         {% endfor %}
       {% else %}
