@@ -464,7 +464,7 @@ async def generate_ref_cheap(
     if typ == "location":
         loc = db.query(Location).filter(Location.name == name).first()
         if loc:
-            refs = loc.reference_paths or []
+            refs = getattr(loc, 'reference_paths', None) or []
             if path not in refs:
                 refs.append(path)
             loc.reference_paths = refs
@@ -472,7 +472,7 @@ async def generate_ref_cheap(
     elif typ == "jewelry":
         item = db.query(Jewelry).filter(Jewelry.name == name).first()
         if item:
-            refs = item.reference_paths or []
+            refs = getattr(item, 'reference_paths', None) or []
             if path not in refs:
                 refs.append(path)
             item.reference_paths = refs
@@ -480,7 +480,7 @@ async def generate_ref_cheap(
     elif typ == "clothing":
         item = db.query(Clothing).filter(Clothing.name == name).first()
         if item:
-            refs = item.reference_paths or []
+            refs = getattr(item, 'reference_paths', None) or []
             if path not in refs:
                 refs.append(path)
             item.reference_paths = refs

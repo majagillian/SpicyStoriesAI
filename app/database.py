@@ -19,6 +19,12 @@ class Character(Base):
 class Location(Base):
     __tablename__ = "locations"
     id = Column(Integer, primary_key=True)
+    name = Column(String, unique=True, nullable=False)
+    description_de = Column(Text)
+    reference_paths = Column(JSON, default=list)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    __tablename__ = "locations"
+    id = Column(Integer, primary_key=True)
     name = Column(String, unique=True)
     description_de = Column(Text)
     description_en = Column(Text)
