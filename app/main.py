@@ -426,12 +426,40 @@ async def generate_ref_cheap(
     description: str = Form(""),
     db: Session = Depends(get_db)
 ):
-    """Generiert ein günstiges Referenzbild und speichert den Pfad."""
+    """Generiert ein Referenzbild mit dem günstigsten Modell (Flux) und speichert den Pfad."""
     filename = generate_filename("ref", name, typ, "png")
     path = f"outputs/{filename}"
+    # Prompt je nach Typ
+    if typ == "location":
+        prompt = f"{description or name}, detailed environment, cinematic lighting, photorealistic, no people"
+    elif typ == "jewelry":
+        prompt = f"{name}, {description}, jewelry product photo, studio lighting, white background, highly detailed"
+    elif typ == "clothing":
+        prompt = f"{name}, {description}, clothing product photo, studio lighting, white background, highly detailed"
+    else:
+        prompt = f"{name}, {description}, reference photo, studio lighting, photorealistic"
+    # API-Call
+    api_result = call_generation_api(prompt=prompt, references=[], is_video=False, explicit=False)
     from PIL import Image
-    img = Image.new("RGB", (512, 512), color=(90, 70, 110))
-    img.save(path)
+    import requests as req
+    saved = False
+    if api_result.get("ok") and api_result.get("response"):
+        resp = api_result["response"]
+        img_url = None
+        if isinstance(resp, dict):
+            img_url = resp.get("output", {}).get("image_url") or resp.get("image_url") or resp.get("result")
+        if img_url and isinstance(img_url, str) and img_url.startswith("http"):
+            try:
+                r = req.get(img_url, timeout=60)
+                if r.ok:
+                    with open(path, "wb") as f:
+                        f.write(r.content)
+                    saved = True
+            except:
+                pass
+    if not saved:
+        img = Image.new("RGB", (512, 512), color=(90, 70, 110))
+        img.save(path)
     # Pfad am Objekt speichern
     if typ == "location":
         loc = db.query(Location).filter(Location.name == name).first()
@@ -546,24 +574,32 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         explicit=False,
         seed=data.get("seed")
     )
-    # Bild speichern (Mock-Fallback falls kein Bild zurückkommt)
+    # Bild speichern
     from PIL import Image
     import requests as req
     saved = False
+    def extract_url(obj):
+        if isinstance(obj, str) and obj.startswith("http"):
+            return obj
+        if isinstance(obj, dict):
+            for k in ("image_url", "url", "result", "output"):
+                if k in obj:
+                    u = extract_url(obj[k])
+                    if u:
+                        return u
+        if isinstance(obj, list) and obj:
+            return extract_url(obj[0])
+        return None
     if api_result.get("ok") and api_result.get("response"):
-        resp = api_result["response"]
-        # Versuche Bild-URL aus der Antwort zu holen
-        img_url = None
-        if isinstance(resp, dict):
-            img_url = resp.get("output", {}).get("image_url") or resp.get("image_url") or resp.get("result")
-        if img_url and isinstance(img_url, str) and img_url.startswith("http"):
+        img_url = extract_url(api_result["response"])
+        if img_url:
             try:
-                r = req.get(img_url, timeout=60)
-                if r.ok:
+                r = req.get(img_url, timeout=90)
+                if r.ok and r.content:
                     with open(path, "wb") as f:
                         f.write(r.content)
                     saved = True
-            except:
+            except Exception:
                 pass
     if not saved:
         img = Image.new("RGB", size, color=(120, 90, 100))
