@@ -66,6 +66,9 @@
   <button onclick="saveScene()">Speichern</button>
   <button onclick="previewPrompt()">Prompt-Vorschau (DE→EN)</button>
   <button onclick="genKeyframe(currentScene)">Keyframe generieren</button>
+  <button class="secondary" onclick="genDraft()">Draft generieren (günstig)</button>
+  <div id="costBox" class="hint"></div>
+  <div id="costWarning" style="color:#fbbf24;display:none;font-weight:600;">⚠ Hohe Kosten – bitte prüfen!</div>
   <pre id="preview"></pre>
 </div>
 
@@ -111,11 +114,23 @@ async function previewPrompt(){
   const j = await r.json();
   document.getElementById('preview').textContent = j.prompt;
 }
-async function genKeyframe(id){
-  const r = await fetch(`/scene/${id}/generate-keyframe`, {method:'POST'});
+async function genDraft() {
+  const r = await fetch(`/scene/${currentScene}/generate-draft`, {method:'POST'});
   const j = await r.json();
-  alert('Keyframe erstellt: ' + j.filename);
-  location.reload();
+  alert('Draft erstellt: ' + j.filename + ' (Kosten: ~' + j.cost + '$)');
+}
+async function updateCost() {
+  if (!currentScene) return;
+  const r = await fetch(`/scene/${currentScene}/cost-estimate`);
+  const j = await r.json();
+  document.getElementById('costBox').textContent = 'Geschätzte Kosten: ~' + j.cost + '$';
+  document.getElementById('costWarning').style.display = j.warning ? 'block' : 'none';
+}
+function editScene(id){ 
+  currentScene = id; 
+  document.getElementById('editor').style.display='block'; 
+  updateCost();
+  updateLimits();
 }
 </script>
 {% endblock %}

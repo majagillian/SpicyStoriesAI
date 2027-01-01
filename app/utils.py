@@ -85,8 +85,11 @@ def generate_filename(project_name: str, scene_name: str, typ: str, ext: str = "
     safe_scene = "".join(c if c.isalnum() else "_" for c in scene_name)
     return f"{safe_proj}_{safe_scene}_{typ}.{ext}"
 
-def estimate_cost(duration: int = 5, resolution: str = "720p", is_video: bool = True) -> float:
+def estimate_cost(duration: int = 5, resolution: str = "720p", is_video: bool = True, draft: bool = False) -> float:
     if not is_video:
         return 0.03
     base = 0.08 if resolution == "480p" else 0.12
+    if draft:
+        base *= 0.4  # Draft ist deutlich günstiger
+        duration = min(duration, 3)
     return round(base * duration, 2)

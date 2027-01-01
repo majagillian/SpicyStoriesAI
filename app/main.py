@@ -248,3 +248,31 @@ async def delete_char_ref(cid: int, path: str = Form(...), db: Session = Depends
 @app.post("/location/{lid}/delete-ref")
 async def delete_loc_ref(lid: int, path: str = Form(...), db: Session = Depends(get_db)):
     return {"ok": True, "message": "Location ref delete mock"}
+
+@app.post("/scene/{scene_id}/generate-draft")
+async def generate_draft(scene_id: int, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(scene_id)
+    if not scene:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    project = db.query(Project).get(scene.project_id)
+    filename = generate_filename(project.name if project else "proj", scene.name or "scene", "Draft")
+    path = f"outputs/{filename}"
+    from PIL import Image
+    img = Image.new("RGB", (256, 144), color=(60, 40, 90))
+    img.save(path)
+    cost = estimate_cost(duration=3, resolution="480p", draft=True)
+    return {"ok": True, "path": path, "filename": filename, "cost": cost, "mode": "draft"}
+
+@app.get("/scene/{scene_id}/cost-estimate")
+async def cost_estimate(scene_id: int, draft: bool = False, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(scene_id)
+    if not scene:
+        return {"cost": 0}
+    data = scene.data or {}
+    cost = estimate_cost(
+        duration=data.get("duration", 5),
+        resolution=data.get("resolution", "720p"),
+        draft=draft
+    )
+    warning = cost > 0.5
+    return {"cost": cost, "warning": warning, "message": "Hohe Kosten!" if warning else "OK"}
