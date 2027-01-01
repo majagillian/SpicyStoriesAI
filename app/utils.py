@@ -179,7 +179,8 @@ def call_generation_api(prompt: str, references: list, is_video: bool = False, e
                 "negative_prompt": "deformed, bad anatomy, inconsistent face, blurry, watermark",
                 "image_format": "png",
                 "width": 1024,
-                "height": 1024
+                "height": 1024,
+                "enable_safety_checker": False
             }
         }
         if ref_paths:
