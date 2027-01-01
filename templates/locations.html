@@ -19,6 +19,20 @@ async function genCheapRef(typ) {
   const j = await r.json();
   alert(j.ok ? `Referenzbild erstellt (günstigstes Modell): ${j.filename} – Kosten: ${j.cost}$` : 'Fehler');
 }
+async function genRefForLocation(id, name) {
+  const r = await fetch('/generate-ref-cheap', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: `name=${encodeURIComponent(name)}&typ=location&description=`
+  });
+  const j = await r.json();
+  if (j.ok) {
+    alert('Referenzbild erstellt: ' + j.filename);
+    location.reload();
+  } else {
+    alert(j.error || 'Fehler');
+  }
+}
 </script>
 <ul>
 {% for l in locations %}
@@ -27,9 +41,11 @@ async function genCheapRef(typ) {
 </ul>
 <h2>Vorhandene Locations</h2>
 {% for l in locations %}
-<div class="card">
+<div class="card" data-loc-id="{{ l.id }}">
   <strong>{{ l.name }}</strong>
+  <button type="button" class="secondary" onclick="genRefForLocation({{ l.id }}, '{{ l.name }}')">Referenz generieren</button>
   <div class="hint">{{ l.description_de }}</div>
+  <div class="ref-images">
   {% if l.reference_paths %}
     <div style="display:flex; gap:8px; margin-top:8px;">
       {% for ref in l.reference_paths %}
@@ -37,6 +53,7 @@ async function genCheapRef(typ) {
       {% endfor %}
     </div>
   {% endif %}
+  </div>
 </div>
 {% endfor %}
 {% endblock %}

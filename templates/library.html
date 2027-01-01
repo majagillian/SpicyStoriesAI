@@ -32,6 +32,7 @@
   {% for j in jewelry %}
     <li>
       {{ j.name }} ({{ j.type }})
+      <button type="button" class="secondary" onclick="genRefForItem('jewelry', '{{ j.name }}')">Referenz generieren</button>
       {% if j.reference_paths %}
         {% for ref in j.reference_paths %}
           <img src="/{{ ref }}" style="width:60px; height:60px; object-fit:cover; border-radius:4px; margin-left:6px;">
