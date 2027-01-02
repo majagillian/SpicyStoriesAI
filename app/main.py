@@ -29,6 +29,8 @@ from .utils import translate_de_to_en, build_prompt, generate_filename, estimate
 
 app = FastAPI(title="SpicyStoriesAI")
 app.mount("/static", StaticFiles(directory="static"), name="static")
+import os
+os.makedirs("outputs", exist_ok=True)
 app.mount("/outputs", StaticFiles(directory="outputs"), name="outputs")
 templates = Jinja2Templates(directory="templates")
 
