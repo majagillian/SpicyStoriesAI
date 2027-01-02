@@ -673,7 +673,9 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         "nude": True,
         "saved_from_api": saved,
         "api_mode": api_result.get("mode"),
-        "api_error": api_result.get("error")
+        "api_error": api_result.get("error"),
+        "debug_keys": list(api_result.get("response", {}).keys()) if api_result.get("response") else [],
+        "debug_output_type": type(api_result.get("response", {}).get("output")).__name__ if api_result.get("response") else None
     }
 
 @app.get("/character/find-by-name")
