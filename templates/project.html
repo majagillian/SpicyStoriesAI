@@ -9,12 +9,74 @@
   <input name="name" placeholder="Szenenname" value="Neue Szene">
   <button>Szene hinzufügen</button>
 </form>
+<div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+  <button type="button" onclick="approveScene()" class="secondary">Freigeben</button>
+  <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
+  <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
+  <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+</div>
+<script>
+async function approveScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error || 'Freigegeben');
+}
+async function scoreScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/score', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Score: ' + j.score : 'Fehler');
+}
+async function useLastFrame() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/use-last-frame', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || 'Aktiviert');
+}
+async function concatProject() {
+  const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error);
+}
+</script>
 
 <div class="timeline">
 {% for s in scenes %}
       <div>
         <strong>{{ s.name or 'Szene' }}</strong>
         <form method="post" action="/scene/{{ s.id }}/delete" style="display:inline;" onsubmit="return confirm('Szene löschen?')"><button class="danger">Löschen</button></form>
+<div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+  <button type="button" onclick="approveScene()" class="secondary">Freigeben</button>
+  <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
+  <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
+  <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+</div>
+<script>
+async function approveScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error || 'Freigegeben');
+}
+async function scoreScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/score', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Score: ' + j.score : 'Fehler');
+}
+async function useLastFrame() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/use-last-frame', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || 'Aktiviert');
+}
+async function concatProject() {
+  const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error);
+}
+</script>
       </div>
   <div class="scene-card">
     <strong>{{ s.name }}</strong> ({{ s.status }})<br>
@@ -25,6 +87,37 @@
     <form method="post" action="/scene/{{ s.id }}/approve" style="display:inline;">
       <button>Freigeben</button>
     </form>
+<div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+  <button type="button" onclick="approveScene()" class="secondary">Freigeben</button>
+  <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
+  <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
+  <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+</div>
+<script>
+async function approveScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error || 'Freigegeben');
+}
+async function scoreScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/score', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Score: ' + j.score : 'Fehler');
+}
+async function useLastFrame() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/use-last-frame', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || 'Aktiviert');
+}
+async function concatProject() {
+  const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error);
+}
+</script>
     <button onclick="genKeyframe({{ s.id }})">Keyframe (Mock)</button>
   </div>
 {% endfor %}
@@ -90,6 +183,37 @@
       <div>
         <strong>{{ s.name or 'Szene' }}</strong>
         <form method="post" action="/scene/{{ s.id }}/delete" style="display:inline;" onsubmit="return confirm('Szene löschen?')"><button class="danger">Löschen</button></form>
+<div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+  <button type="button" onclick="approveScene()" class="secondary">Freigeben</button>
+  <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
+  <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
+  <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+</div>
+<script>
+async function approveScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error || 'Freigegeben');
+}
+async function scoreScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/score', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Score: ' + j.score : 'Fehler');
+}
+async function useLastFrame() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/use-last-frame', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || 'Aktiviert');
+}
+async function concatProject() {
+  const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
+  const j = await r.json();
+  alert(j.message || j.error);
+}
+</script>
       </div>
     {% if s.status == "approved" %}
     <div class="scene-card" style="display:inline-block; margin:6px; padding:8px;">
