@@ -666,6 +666,16 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
     data["refs"] = refs
     char.data = data
     db.commit()
+    # Log response structure for debugging
+    import json
+    resp = api_result.get("response", {})
+    debug_info = {
+        "ok": api_result.get("ok"),
+        "mode": api_result.get("mode"),
+        "error": api_result.get("error"),
+        "response_keys": list(resp.keys()) if isinstance(resp, dict) else str(type(resp)),
+        "output_preview": str(resp.get("output", ""))[:200] if isinstance(resp, dict) else None
+    }
     return {
         "ok": True,
         "path": path,
@@ -674,8 +684,7 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
         "saved_from_api": saved,
         "api_mode": api_result.get("mode"),
         "api_error": api_result.get("error"),
-        "debug_keys": list(api_result.get("response", {}).keys()) if api_result.get("response") else [],
-        "debug_output_type": type(api_result.get("response", {}).get("output")).__name__ if api_result.get("response") else None
+        "debug": debug_info
     }
 
 @app.get("/character/find-by-name")
