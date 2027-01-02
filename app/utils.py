@@ -128,97 +128,48 @@ def load_endpoints():
                 data[key]["provider"] = "runpod"
     return data
 
-def call_generation_api(prompt: str, references: list, is_video: bool = False, explicit: bool = False, duration: int = 5, seed: int = None) -> dict:
-    """
-    Robuster API-Call mit klarer Payload-Struktur und Fehlerbehandlung.
-    references: Liste von dicts {'path', 'type', 'name', 'priority'}
-    """
+def call_generation_api(prompt: str, references: list = None, is_video: bool = False, explicit: bool = False, duration: int = 5, seed: int = None) -> dict:
+    """Vereinfachte API-Anbindung nach dem Vorbild der Original-App."""
+    import time
     endpoints = load_endpoints()
-    if is_video:
-        key = "nsfw_video_endpoint" if explicit else "video_generation"
-    else:
-        key = "nsfw_image_endpoint" if explicit else "image_generation"
-
+    key = "nsfw_image_endpoint" if explicit and not is_video else ("nsfw_video_endpoint" if explicit else ("video_generation" if is_video else "image_generation"))
     cfg = endpoints.get(key, {})
     endpoint_id = cfg.get("endpoint_id", "")
-    # Modellspezifischen Key wählen
-    if "flux" in endpoint_id.lower():
-        api_key = os.getenv("FLUX_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
-    elif "wan-2-6" in endpoint_id or "wan26" in endpoint_id:
-        api_key = os.getenv("WAN26_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
-    elif "wan-2-5" in endpoint_id or "wan25" in endpoint_id:
-        api_key = os.getenv("WAN25_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
-    elif "wan-2-2" in endpoint_id or "wan22" in endpoint_id:
-        api_key = os.getenv("WAN22_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
-    else:
-        api_key = os.getenv("RUNPOD_API_KEY", "")
-
-    # Payload im Format der RunPod Endpoints (Flux / Wan)
-    ref_paths = [r.get("path") for r in references if r.get("path")]
-    if is_video:
-        # Format angepasst an die funktionierenden Curl-Beispiele
-        payload = {
-            "input": {
-                "prompt": prompt[:1500],
-                "image": ref_paths[0] if ref_paths else "",
-                "negative_prompt": "deformed, bad anatomy, blurry, watermark",
-                "size": "720p",
-                "duration": duration or 5,
-                "seed": seed if seed is not None else -1,
-                "enable_prompt_expansion": False,
-                "enable_safety_checker": not explicit
-            }
-        }
-    else:
-        payload = {
-            "input": {
-                "prompt": prompt[:1500],
-                "size": "1024x1024",
-                "seed": seed if seed is not None else -1
-            }
-        }
-        if ref_paths:
-            payload["input"]["reference_images"] = ref_paths[:3]
-
-    result = {
-        "mode": "mock" if not (endpoint_id and api_key) else "live",
-        "endpoint": key,
-        "references_sent": len(ref_paths[:5]),
-        "payload_preview": {k: v for k, v in payload["input"].items() if k != "prompt"}
-    }
-
+    api_key = os.getenv("RUNPOD_API_KEY") or os.getenv("FLUX_API_KEY", "")
+    
     if not endpoint_id or not api_key:
-        result["ok"] = True
-        result["message"] = "Mock-Modus: Kein API-Key oder Endpoint konfiguriert"
-        return result
+        return {"ok": False, "error": "Kein Endpoint oder API-Key konfiguriert", "mode": "mock"}
+
+    payload = {"input": {"prompt": prompt[:1500], "seed": seed if seed is not None else -1}}
+    if is_video:
+        payload["input"].update({"duration": duration or 5, "size": "720p"})
+    else:
+        payload["input"]["size"] = "1024x1024"
 
     url = f"https://api.runpod.ai/v2/{endpoint_id}/runsync"
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
-
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    
     try:
         r = requests.post(url, json=payload, headers=headers, timeout=180)
-        result["status_code"] = r.status_code
-        if r.ok:
-            result["ok"] = True
-            result["response"] = r.json()
-        else:
-            result["ok"] = False
-            result["error"] = f"API-Fehler {r.status_code}"
-            try:
-                result["details"] = r.json()
-            except:
-                result["details"] = r.text[:500]
-    except requests.exceptions.Timeout:
-        result["ok"] = False
-        result["error"] = "Timeout – der Endpoint hat zu lange gebraucht"
-    except requests.exceptions.RequestException as e:
-        result["ok"] = False
-        result["error"] = f"Verbindungsfehler: {str(e)}"
+        if r.status_code == 403:
+            return {"ok": False, "error": "API-Fehler 403 – Key hat keine Berechtigung für diesen Endpoint"}
+        if not r.ok:
+            return {"ok": False, "error": f"API-Fehler {r.status_code}", "details": r.text[:300]}
+        data = r.json()
+        # Einfaches Polling falls nötig
+        if data.get("status") == "IN_PROGRESS" and data.get("id"):
+            job_id = data["id"]
+            status_url = f"https://api.runpod.ai/v2/{endpoint_id}/status/{job_id}"
+            for _ in range(60):
+                time.sleep(5)
+                sr = requests.get(status_url, headers=headers, timeout=30)
+                if sr.ok:
+                    st = sr.json()
+                    if st.get("status") == "COMPLETED":
+                        data = st
+                        break
+                    if st.get("status") in ("FAILED", "CANCELLED"):
+                        return {"ok": False, "error": f"Job fehlgeschlagen: {st.get('status')}"}
+        return {"ok": True, "response": data, "mode": "live", "endpoint": endpoint_id}
     except Exception as e:
-        result["ok"] = False
-        result["error"] = f"Unerwarteter Fehler: {str(e)}"
-
-    return result
+        return {"ok": False, "error": str(e)}
