@@ -135,7 +135,11 @@ def call_generation_api(prompt: str, references: list = None, is_video: bool = F
     key = "nsfw_image_endpoint" if explicit and not is_video else ("nsfw_video_endpoint" if explicit else ("video_generation" if is_video else "image_generation"))
     cfg = endpoints.get(key, {})
     endpoint_id = cfg.get("endpoint_id", "")
-    api_key = os.getenv("RUNPOD_API_KEY") or os.getenv("FLUX_API_KEY", "")
+    # Key je nach Endpoint wählen
+    if "ct5xe13ds26j9s" in endpoint_id or explicit:
+        api_key = os.getenv("FLUX_API_KEY") or os.getenv("RUNPOD_API_KEY", "")
+    else:
+        api_key = os.getenv("RUNPOD_API_KEY") or os.getenv("FLUX_API_KEY", "")
     
     if not endpoint_id or not api_key:
         return {"ok": False, "error": "Kein Endpoint oder API-Key konfiguriert", "mode": "mock"}
@@ -146,7 +150,7 @@ def call_generation_api(prompt: str, references: list = None, is_video: bool = F
     else:
         payload["input"]["size"] = "1024x1024"
 
-    url = f"https://api.runpod.ai/v2/{endpoint_id}/runsync"
+    url = f"https://api.runpod.ai/v2/{endpoint_id}/run"
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     
     try:
