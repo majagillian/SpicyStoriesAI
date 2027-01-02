@@ -692,3 +692,50 @@ async def use_last_frame(sid: int, db: Session = Depends(get_db)):
     scene.data = data
     db.commit()
     return {"ok": True, "message": "Last-Frame Continuity aktiviert"}
+
+@app.post("/scene/{sid}/approve")
+async def approve_scene(sid: int, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(sid)
+    if not scene:
+        return JSONResponse({"error": "Szene nicht gefunden"}, status_code=404)
+    scene.status = "approved"
+    db.commit()
+    return {"ok": True, "message": "Szene freigegeben"}
+
+@app.post("/project/{pid}/concat")
+async def concat_project(pid: int, db: Session = Depends(get_db)):
+    """Fügt freigegebene Szenen mit einfachem Schnitt zusammen (FFmpeg)."""
+    scenes = db.query(Scene).filter(Scene.project_id == pid, Scene.status == "approved").order_by(Scene.order).all()
+    if not scenes:
+        return {"ok": False, "error": "Keine freigegebenen Szenen vorhanden"}
+    clips = [s.clip_path for s in scenes if s.clip_path]
+    if not clips:
+        return {"ok": False, "error": "Keine Clips zum Zusammenfügen"}
+    # Einfache Concat-Liste
+    list_path = "outputs/concat_list.txt"
+    with open(list_path, "w") as f:
+        for c in clips:
+            f.write(f"file '{c}'\n")
+    out = f"outputs/project_{pid}_final.mp4"
+    import subprocess
+    try:
+        subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path, "-c", "copy", out], check=True, capture_output=True)
+        return {"ok": True, "path": out, "message": "Video zusammengefügt"}
+    except Exception as e:
+        return {"ok": False, "error": f"FFmpeg-Fehler: {str(e)}"}
+
+@app.post("/scene/{sid}/score")
+async def score_scene(sid: int, db: Session = Depends(get_db)):
+    """Einfaches Qualitäts-Scoring (Mock)."""
+    scene = db.query(Scene).get(sid)
+    if not scene:
+        return {"ok": False}
+    score = 7.5 if scene.keyframe_path else 4.0
+    return {"ok": True, "score": score, "message": "Qualität bewertet"}
+
+@app.get("/project/{pid}/export")
+async def export_project(pid: int, db: Session = Depends(get_db)):
+    project = db.query(Project).get(pid)
+    if not project:
+        return {"error": "Projekt nicht gefunden"}
+    return {"ok": True, "name": project.name, "scenes": len(db.query(Scene).filter(Scene.project_id == pid).all())}
