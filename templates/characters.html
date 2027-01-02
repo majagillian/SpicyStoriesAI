@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Charaktere</h1>
+<h1 style="margin-bottom:8px;">Charaktere</h1><p class="hint" style="margin-bottom:20px;">Erstelle und verwalte deine Charaktere. Referenzbilder werden automatisch gespeichert.</p>
 <p>Detailliertes Formular mit Kategorien, Auswahl + Freitext, Intimbereich, Seed und Referenzbildern.</p>
 
 <form method="post" action="/characters/save" id="charForm">
@@ -331,7 +331,9 @@
   .col { flex:1; min-width:240px; }
   label { display:block; margin-top:10px; font-size:0.9rem; }
   input, select, textarea { width:100%; margin-top:4px; }
-  button.primary { background:#c084fc; color:#000; font-weight:600; padding:10px 16px; }
+  button.primary { background:#c084fc; color:#000; font-weight:600; padding:10px 16px; border:none; border-radius:6px; cursor:pointer; }
+  button.secondary { background:#333; color:#fff; padding:8px 12px; border:none; border-radius:6px; cursor:pointer; margin-left:6px; }
+  button.danger { background:#c44; color:#fff; padding:6px 10px; border:none; border-radius:4px; cursor:pointer; }
 </style>
 
 <script>

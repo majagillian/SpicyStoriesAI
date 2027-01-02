@@ -10,12 +10,13 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<nav>
-  <a href="/">Projekte</a>
-  <a href="/characters">Charaktere</a>
-  <a href="/locations">Locations</a>
-  <a href="/library">Bibliothek</a>
-  <a href="/gallery">Galerie</a>
+<nav style="background:#1a1a22; padding:12px 20px; display:flex; gap:16px; align-items:center; border-bottom:1px solid #333;">
+  <strong style="color:#c084fc; margin-right:12px;">SpicyStoriesAI</strong>
+  <a href="/" style="color:#ddd; text-decoration:none;">Projekte</a>
+  <a href="/characters" style="color:#ddd; text-decoration:none;">Charaktere</a>
+  <a href="/locations" style="color:#ddd; text-decoration:none;">Locations</a>
+  <a href="/library" style="color:#ddd; text-decoration:none;">Bibliothek</a>
+  <a href="/gallery" style="color:#ddd; text-decoration:none;">Galerie</a>
 </nav>
 <div class="container">
   {% block content %}{% endblock %}
