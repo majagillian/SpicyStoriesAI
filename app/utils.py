@@ -174,6 +174,14 @@ def call_generation_api(prompt: str, references: list = None, is_video: bool = F
                         break
                     if st.get("status") in ("FAILED", "CANCELLED"):
                         return {"ok": False, "error": f"Job fehlgeschlagen: {st.get('status')}"}
-        return {"ok": True, "response": data, "mode": "live", "endpoint": endpoint_id}
+        # Bild aus der Antwort extrahieren
+        image_url = None
+        out = data.get("output") or data.get("result") or {}
+        if isinstance(out, dict):
+            image_url = out.get("image_url") or out.get("url") or out.get("image")
+            if not image_url and out.get("images"):
+                imgs = out["images"]
+                image_url = imgs[0] if isinstance(imgs, list) and imgs else None
+        return {"ok": True, "response": data, "image_url": image_url, "mode": "live", "endpoint": endpoint_id}
     except Exception as e:
         return {"ok": False, "error": str(e)}
