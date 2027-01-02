@@ -174,8 +174,7 @@ def call_generation_api(prompt: str, references: list = None, is_video: bool = F
                         data = st
                         break
                     if status in ("FAILED", "CANCELLED", "TIMED_OUT"):
-                        error_detail = st.get("error") or st.get("output") or str(st)[:300]
-                        return {"ok": False, "error": f"Job fehlgeschlagen: {status}", "detail": error_detail}
+                        return {"ok": False, "error": f"Job fehlgeschlagen: {status}", "full_response": str(st)[:500]}
                     # IN_QUEUE oder IN_PROGRESS - weiter warten
         # Bild aus der Antwort extrahieren
         image_url = None
