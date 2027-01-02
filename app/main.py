@@ -8,6 +8,23 @@ from dotenv import load_dotenv
 load_dotenv()
 from datetime import datetime
 from .database import init_db, get_db, Character, Location, Project, Scene, Jewelry, Clothing
+
+def collect_scene_references(scene, db):
+    """Sammelt Master-Referenzen und Last-Frame für Continuity."""
+    refs = []
+    data = scene.data or {}
+    # Charakter-Referenzen (Master zuerst)
+    for cid in data.get("characters", []):
+        char = db.query(Character).get(cid)
+        if char and char.data and char.data.get("refs"):
+            refs.extend(char.data["refs"][:2])  # max 2 pro Charakter
+    # Last Frame der vorherigen Szene
+    if data.get("use_last_frame") and scene.order > 0:
+        prev = db.query(Scene).filter(Scene.project_id == scene.project_id, Scene.order == scene.order - 1).first()
+        if prev and prev.clip_path:
+            refs.append(prev.clip_path)
+    return refs[:5]
+
 from .utils import translate_de_to_en, build_prompt, generate_filename, estimate_cost, build_locked_identity, call_generation_api
 
 app = FastAPI(title="SpicyStoriesAI")
@@ -153,7 +170,7 @@ async def prompt_preview(scene_id: int, db: Session = Depends(get_db)):
 async def generate_keyframe(scene_id: int, db: Session = Depends(get_db)):
     scene = db.query(Scene).get(scene_id)
     if not scene:
-        return JSONResponse({"error": "Scene not found"}, status_code=404)
+        return JSONResponse({"error": "Szene nicht gefunden. Bitte Seite neu laden."}, status_code=404)
     project = db.query(Project).get(scene.project_id)
     data = scene.data or {}
 
@@ -524,7 +541,7 @@ async def generate_seed(cid: int, db: Session = Depends(get_db)):
 async def generate_video(scene_id: int, db: Session = Depends(get_db)):
     scene = db.query(Scene).get(scene_id)
     if not scene:
-        return JSONResponse({"error": "Scene not found"}, status_code=404)
+        return JSONResponse({"error": "Szene nicht gefunden. Bitte Seite neu laden."}, status_code=404)
     if not scene.keyframe_path:
         return JSONResponse({"error": "Kein Keyframe vorhanden"}, status_code=400)
     data = scene.data or {}
@@ -645,3 +662,33 @@ async def find_char_by_name(name: str, db: Session = Depends(get_db)):
     if char:
         return {"id": char.id, "name": char.name}
     return {"id": None}
+
+@app.post("/project/{pid}/generate-story")
+async def generate_story(pid: int, theme: str = Form("Romantische Begegnung"), chapters: int = Form(3), db: Session = Depends(get_db)):
+    """Einfache Story-Engine: erzeugt Kapitel und Szenen-Vorschläge."""
+    project = db.query(Project).get(pid)
+    if not project:
+        return JSONResponse({"error": "Projekt nicht gefunden"}, status_code=404)
+    suggestions = []
+    for i in range(chapters):
+        suggestions.append({
+            "chapter": i + 1,
+            "title": f"Kapitel {i+1}: {theme}",
+            "scenes": [
+                f"Einstieg in Kapitel {i+1}",
+                f"Entwicklung in Kapitel {i+1}",
+                f"Höhepunkt in Kapitel {i+1}"
+            ]
+        })
+    return {"ok": True, "suggestions": suggestions, "message": "Story-Vorschläge erstellt"}
+
+@app.post("/scene/{sid}/use-last-frame")
+async def use_last_frame(sid: int, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(sid)
+    if not scene:
+        return {"ok": False, "error": "Szene nicht gefunden"}
+    data = scene.data or {}
+    data["use_last_frame"] = True
+    scene.data = data
+    db.commit()
+    return {"ok": True, "message": "Last-Frame Continuity aktiviert"}
