@@ -761,3 +761,39 @@ async def export_project(pid: int, db: Session = Depends(get_db)):
     if not project:
         return {"error": "Projekt nicht gefunden"}
     return {"ok": True, "name": project.name, "scenes": len(db.query(Scene).filter(Scene.project_id == pid).all())}
+
+@app.post("/scene/{sid}/reverse")
+async def reverse_clip(sid: int, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(sid)
+    if not scene or not scene.clip_path:
+        return {"ok": False, "error": "Kein Clip vorhanden"}
+    out = scene.clip_path.replace(".mp4", "_rev.mp4")
+    import subprocess
+    try:
+        subprocess.run(["ffmpeg", "-y", "-i", scene.clip_path, "-vf", "reverse", "-af", "areverse", out], check=True, capture_output=True)
+        scene.clip_path = out
+        db.commit()
+        return {"ok": True, "path": out}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+@app.post("/scene/{sid}/transition")
+async def set_transition(sid: int, type: str = Form("crossfade"), duration: float = Form(0.5), db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(sid)
+    if not scene:
+        return {"ok": False}
+    data = scene.data or {}
+    data["transition"] = {"type": type, "duration": duration}
+    scene.data = data
+    db.commit()
+    return {"ok": True, "message": f"Übergang {type} gesetzt"}
+
+@app.post("/scene/{sid}/copy")
+async def copy_scene(sid: int, db: Session = Depends(get_db)):
+    scene = db.query(Scene).get(sid)
+    if not scene:
+        return {"ok": False}
+    new = Scene(project_id=scene.project_id, name=scene.name + " (Kopie)", order=scene.order + 1, data=scene.data, status="draft")
+    db.add(new)
+    db.commit()
+    return {"ok": True, "id": new.id}

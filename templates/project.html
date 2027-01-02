@@ -14,6 +14,9 @@
   <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
   <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
   <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+  <button type="button" onclick="reverseClip()" class="secondary">Rückwärts</button>
+  <button type="button" onclick="setTransition()" class="secondary">Übergang</button>
+  <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
 async function approveScene() {
@@ -38,6 +41,27 @@ async function concatProject() {
   const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
   const j = await r.json();
   alert(j.message || j.error);
+}
+async function reverseClip() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/reverse', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Rückwärts gespeichert' : j.error);
+}
+async function setTransition() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const fd = new FormData();
+  fd.append('type', 'crossfade');
+  fd.append('duration', '0.5');
+  await fetch('/scene/' + currentScene + '/transition', {method:'POST', body:fd});
+  alert('Übergang gesetzt');
+}
+async function copyScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/copy', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Szene kopiert' : 'Fehler');
+  location.reload();
 }
 </script>
 
@@ -51,6 +75,9 @@ async function concatProject() {
   <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
   <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
   <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+  <button type="button" onclick="reverseClip()" class="secondary">Rückwärts</button>
+  <button type="button" onclick="setTransition()" class="secondary">Übergang</button>
+  <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
 async function approveScene() {
@@ -75,6 +102,27 @@ async function concatProject() {
   const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
   const j = await r.json();
   alert(j.message || j.error);
+}
+async function reverseClip() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/reverse', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Rückwärts gespeichert' : j.error);
+}
+async function setTransition() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const fd = new FormData();
+  fd.append('type', 'crossfade');
+  fd.append('duration', '0.5');
+  await fetch('/scene/' + currentScene + '/transition', {method:'POST', body:fd});
+  alert('Übergang gesetzt');
+}
+async function copyScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/copy', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Szene kopiert' : 'Fehler');
+  location.reload();
 }
 </script>
       </div>
@@ -92,6 +140,9 @@ async function concatProject() {
   <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
   <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
   <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+  <button type="button" onclick="reverseClip()" class="secondary">Rückwärts</button>
+  <button type="button" onclick="setTransition()" class="secondary">Übergang</button>
+  <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
 async function approveScene() {
@@ -116,6 +167,27 @@ async function concatProject() {
   const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
   const j = await r.json();
   alert(j.message || j.error);
+}
+async function reverseClip() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/reverse', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Rückwärts gespeichert' : j.error);
+}
+async function setTransition() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const fd = new FormData();
+  fd.append('type', 'crossfade');
+  fd.append('duration', '0.5');
+  await fetch('/scene/' + currentScene + '/transition', {method:'POST', body:fd});
+  alert('Übergang gesetzt');
+}
+async function copyScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/copy', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Szene kopiert' : 'Fehler');
+  location.reload();
 }
 </script>
     <button onclick="genKeyframe({{ s.id }})">Keyframe (Mock)</button>
@@ -188,6 +260,9 @@ async function concatProject() {
   <button type="button" onclick="scoreScene()" class="secondary">Qualität</button>
   <button type="button" onclick="useLastFrame()" class="secondary">Last-Frame</button>
   <button type="button" onclick="concatProject()" class="primary">Zusammenfügen</button>
+  <button type="button" onclick="reverseClip()" class="secondary">Rückwärts</button>
+  <button type="button" onclick="setTransition()" class="secondary">Übergang</button>
+  <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
 async function approveScene() {
@@ -212,6 +287,27 @@ async function concatProject() {
   const r = await fetch('/project/{{ project.id }}/concat', {method:'POST'});
   const j = await r.json();
   alert(j.message || j.error);
+}
+async function reverseClip() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/reverse', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Rückwärts gespeichert' : j.error);
+}
+async function setTransition() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const fd = new FormData();
+  fd.append('type', 'crossfade');
+  fd.append('duration', '0.5');
+  await fetch('/scene/' + currentScene + '/transition', {method:'POST', body:fd});
+  alert('Übergang gesetzt');
+}
+async function copyScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/copy', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Szene kopiert' : 'Fehler');
+  location.reload();
 }
 </script>
       </div>
@@ -364,6 +460,27 @@ async function genKeyframe(id){
   const info = document.getElementById('refInfo');
   if (info) info.textContent = `Keyframe erstellt. Verwendete Referenzen: ${j.references_used || 0}`;
   alert('Keyframe erstellt: ' + j.filename);
+  location.reload();
+}
+async function reverseClip() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/reverse', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Rückwärts gespeichert' : j.error);
+}
+async function setTransition() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const fd = new FormData();
+  fd.append('type', 'crossfade');
+  fd.append('duration', '0.5');
+  await fetch('/scene/' + currentScene + '/transition', {method:'POST', body:fd});
+  alert('Übergang gesetzt');
+}
+async function copyScene() {
+  if (!currentScene) return alert('Keine Szene ausgewählt');
+  const r = await fetch('/scene/' + currentScene + '/copy', {method:'POST'});
+  const j = await r.json();
+  alert(j.ok ? 'Szene kopiert' : 'Fehler');
   location.reload();
 }
 </script>
