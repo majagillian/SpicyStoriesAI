@@ -628,16 +628,34 @@ async def generate_char_ref(cid: int, view: str = Form("fullbody"), db: Session 
             return extract_url(obj[0])
         return None
     if api_result.get("ok") and api_result.get("response"):
-        img_url = extract_url(api_result["response"])
-        if img_url:
+        resp = api_result["response"]
+        # Base64-Bild direkt speichern
+        out = resp.get("output") or resp.get("result") or {}
+        b64 = None
+        if isinstance(out, dict):
+            b64 = out.get("image") or out.get("images")
+            if isinstance(b64, list) and b64:
+                b64 = b64[0]
+        if isinstance(b64, str) and len(b64) > 100:
+            import base64
             try:
-                r = req.get(img_url, timeout=90)
-                if r.ok and r.content:
-                    with open(path, "wb") as f:
-                        f.write(r.content)
-                    saved = True
+                img_data = base64.b64decode(b64)
+                with open(path, "wb") as f:
+                    f.write(img_data)
+                saved = True
             except Exception:
                 pass
+        if not saved:
+            img_url = extract_url(resp)
+            if img_url:
+                try:
+                    r = req.get(img_url, timeout=90)
+                    if r.ok and r.content:
+                        with open(path, "wb") as f:
+                            f.write(r.content)
+                        saved = True
+                except Exception:
+                    pass
     if not saved:
         img = Image.new("RGB", size, color=(120, 90, 100))
         img.save(path)
