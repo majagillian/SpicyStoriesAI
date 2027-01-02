@@ -1,24 +1,45 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Projekte</h1>
-<p class="hint">Erstelle und verwalte deine Geschichten.</p>
-
-<div class="card">
-  <h2>Neues Projekt</h2>
-  <form method="post" action="/project/create">
-    <label>Name <input name="name" required placeholder="z.B. Strandgeschichte"></label>
-    <label>Synopsis <textarea name="synopsis" placeholder="Kurze Inhaltsangabe"></textarea></label>
-    <button>Projekt erstellen</button>
-  </form>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+  <div>
+    <h1 style="margin:0;">SpicyStoriesAI</h1>
+    <p class="hint" style="margin:4px 0 0;">Erstelle story-driven Videos mit konsistenten Charakteren.</p>
+  </div>
+  <a href="/characters" style="background:#c084fc; color:#000; padding:10px 16px; border-radius:6px; text-decoration:none; font-weight:600;">+ Charakter</a>
 </div>
 
-<h2>Vorhandene Projekte</h2>
-{% for p in projects %}
-<div class="card">
-  <strong><a href="/project/{{ p.id }}" style="color:var(--accent);text-decoration:none;">{{ p.name }}</a></strong>
-  <div class="hint">{{ p.synopsis or "Keine Synopsis" }}</div>
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:20px;">
+  <div>
+    <h2 style="margin-bottom:12px;">Projekte</h2>
+    <div class="card" style="margin-bottom:16px;">
+      <form method="post" action="/project/create" style="display:flex; gap:8px;">
+        <input name="name" required placeholder="Neues Projekt..." style="flex:1; padding:8px;">
+        <button style="background:#c084fc; color:#000; border:none; padding:8px 14px; border-radius:4px; cursor:pointer;">Erstellen</button>
+      </form>
+    </div>
+    {% for p in projects %}
+    <div class="card" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <a href="/project/{{ p.id }}" style="color:#c084fc; text-decoration:none; font-weight:600; font-size:1.1em;">{{ p.name }}</a>
+        <div class="hint">{{ p.synopsis or "Keine Synopsis" }}</div>
+      </div>
+      <a href="/project/{{ p.id }}" style="color:#888; text-decoration:none;">→</a>
+    </div>
+    {% else %}
+    <p class="hint">Noch keine Projekte. Erstelle dein erstes oben.</p>
+    {% endfor %}
+  </div>
+  <div>
+    <h2 style="margin-bottom:12px;">Charaktere</h2>
+    {% for c in characters %}
+    <div class="card" style="margin-bottom:8px; padding:10px;">
+      <strong>{{ c.name }}</strong>
+      <div class="hint" style="font-size:0.85em;">{{ c.data.get('gender', '') }} · {{ c.data.get('age', '') }}</div>
+    </div>
+    {% else %}
+    <p class="hint">Noch keine Charaktere.</p>
+    {% endfor %}
+    <a href="/characters" style="display:block; text-align:center; margin-top:12px; color:#c084fc; text-decoration:none;">Alle anzeigen →</a>
+  </div>
 </div>
-{% else %}
-<p class="hint">Noch keine Projekte vorhanden.</p>
-{% endfor %}
 {% endblock %}
