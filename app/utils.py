@@ -160,20 +160,22 @@ def call_generation_api(prompt: str, references: list = None, is_video: bool = F
         if not r.ok:
             return {"ok": False, "error": f"API-Fehler {r.status_code}", "details": r.text[:300]}
         data = r.json()
-        # Einfaches Polling falls nötig
-        if data.get("status") == "IN_PROGRESS" and data.get("id"):
-            job_id = data["id"]
+        # Polling für async Jobs - immer wenn job_id vorhanden und kein output
+        job_id = data.get("id")
+        if job_id and not data.get("output"):
             status_url = f"https://api.runpod.ai/v2/{endpoint_id}/status/{job_id}"
             for _ in range(60):
-                time.sleep(5)
+                time.sleep(3)
                 sr = requests.get(status_url, headers=headers, timeout=30)
                 if sr.ok:
                     st = sr.json()
-                    if st.get("status") == "COMPLETED":
+                    status = st.get("status", "")
+                    if status == "COMPLETED":
                         data = st
                         break
-                    if st.get("status") in ("FAILED", "CANCELLED"):
-                        return {"ok": False, "error": f"Job fehlgeschlagen: {st.get('status')}"}
+                    if status in ("FAILED", "CANCELLED", "TIMED_OUT"):
+                        return {"ok": False, "error": f"Job fehlgeschlagen: {status}"}
+                    # IN_QUEUE oder IN_PROGRESS - weiter warten
         # Bild aus der Antwort extrahieren
         image_url = None
         out = data.get("output") or data.get("result") or {}
