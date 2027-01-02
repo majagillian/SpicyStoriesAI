@@ -19,6 +19,9 @@
   <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
+let currentScene = null;
+function selectScene(id) { currentScene = id; }
+
 async function approveScene() {
   if (!currentScene) return alert('Keine Szene ausgewählt');
   const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
@@ -80,6 +83,9 @@ async function copyScene() {
   <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
+let currentScene = null;
+function selectScene(id) { currentScene = id; }
+
 async function approveScene() {
   if (!currentScene) return alert('Keine Szene ausgewählt');
   const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
@@ -145,6 +151,9 @@ async function copyScene() {
   <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
+let currentScene = null;
+function selectScene(id) { currentScene = id; }
+
 async function approveScene() {
   if (!currentScene) return alert('Keine Szene ausgewählt');
   const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
@@ -265,6 +274,9 @@ async function copyScene() {
   <button type="button" onclick="copyScene()" class="secondary">Kopieren</button>
 </div>
 <script>
+let currentScene = null;
+function selectScene(id) { currentScene = id; }
+
 async function approveScene() {
   if (!currentScene) return alert('Keine Szene ausgewählt');
   const r = await fetch('/scene/' + currentScene + '/approve', {method:'POST'});
